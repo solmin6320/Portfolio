@@ -1,0 +1,630 @@
+(function () {
+  "use strict";
+
+  const data = window.PORTFOLIO;
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const esc = (s) =>
+    String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* ---------- 아이콘 ---------- */
+  const svg = (path, cls = "") =>
+    `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+  const ICONS = {
+    github:
+      '<path class="fill" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
+    arrowDown: '<path d="M12 5v14M5 12l7 7 7-7"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    blueprint:
+      '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9M13 13h4M13 17h4"/>',
+    loop: '<path d="M4 12a8 8 0 0 1 13.66-5.66L20 8.5"/><path d="M20 3.5v5h-5"/><path d="M20 12a8 8 0 0 1-13.66 5.66L4 15.5"/><path d="M4 20.5v-5h5"/>',
+    shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    rocket:
+      '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3c1-4 4.5-8.5 12-9-.5 7.5-5 11-9 12Z"/><circle cx="14.5" cy="9.5" r="1.5"/>',
+    sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
+    slide: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/>',
+    doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',
+  };
+
+  /* ---------- 공용 버튼 ---------- */
+  function linkButton(link, variant = "ghost") {
+    if (link.kind === "pending" || !link.url) {
+      return `<span class="btn btn--disabled" aria-disabled="true">${svg(ICONS.clock)}${esc(link.label)}</span>`;
+    }
+    const icon = link.kind === "github" ? svg(ICONS.github) : svg(ICONS.external);
+    const cls = link.kind === "live" ? "btn btn--primary" : `btn btn--${variant}`;
+    return `<a class="${cls}" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${icon}${esc(link.label)}</a>`;
+  }
+
+  /* ---------- 히어로 ---------- */
+  function renderHero() {
+    const p = data.profile;
+    $("#heroText").innerHTML = `
+      <p class="hero__hello hero-in" style="--i:0">안녕하세요, 저는</p>
+      <h1 class="hero__name hero-in" style="--i:1">${esc(p.name)}<span class="accent">.</span></h1>
+      <p class="hero__role hero-in" style="--i:2">
+        <span class="hero__role-text" id="typed" aria-label="${esc(p.role)}"></span><span class="caret" aria-hidden="true"></span>
+      </p>
+      <p class="hero__tagline hero-in" style="--i:3">${esc(p.tagline)}</p>
+      <div class="hero__cta hero-in" style="--i:4">
+        <a class="btn btn--primary" href="#projects">${svg(ICONS.arrowDown)}프로젝트 보기</a>
+        <a class="btn btn--ghost" href="${esc(p.github)}" target="_blank" rel="noopener noreferrer">${svg(ICONS.github)}GitHub</a>
+        <a class="btn btn--ghost" href="mailto:${esc(p.email)}">${svg(ICONS.mail)}이메일</a>
+      </div>`;
+
+    const s = (cls, t) => `<span class="${cls}">${esc(t)}</span>`;
+    const lines = [
+      `${s("k", "public class")} ${s("t", "Developer")} {`,
+      `  ${s("t", "String")} name   = ${s("str", `"${p.name}"`)};`,
+      `  ${s("t", "String")} role   = ${s("str", `"${p.role}"`)};`,
+      `  ${s("t", "String")} method = ${s("str", '"Agile"')};`,
+      `  ${s("t", "String")}[] base = { ${s("str", '"SW Engineering"')} };`,
+      ``,
+      `  ${s("k", "void")} ${s("f", "work")}() {`,
+      `    ${s("f", "define")}(problem);    ${s("c", "// 문제 정의")}`,
+      `    ${s("f", "design")}(structure);  ${s("c", "// 구조 설계")}`,
+      `    ${s("f", "iterate")}(smallSteps); ${s("c", "// 작게 반복")}`,
+      `  }`,
+      `}`,
+    ];
+    $("#heroVisual").innerHTML = `
+      <div class="code-window hero-in" style="--i:2">
+        <div class="code-window__bar">
+          <span class="dot dot--r"></span><span class="dot dot--y"></span><span class="dot dot--g"></span>
+          <span class="code-window__file">Developer.java</span>
+        </div>
+        <pre class="code-window__body" aria-label="Developer 클래스로 표현한 자기소개 코드"><code>${lines
+          .map((l, i) => `<span class="code-line" style="--l:${i}"><span class="ln">${i + 1}</span>${l || " "}</span>`)
+          .join("")}</code></pre>
+      </div>
+      <div class="float-chip float-chip--1 hero-in" style="--i:5"><img src="${data.skills[0].items[0].icon}" alt="" />Java</div>
+      <div class="float-chip float-chip--2 hero-in" style="--i:6"><img src="${data.skills[1].items[0].icon}" alt="" />Spring Boot</div>
+      <div class="float-chip float-chip--3 hero-in" style="--i:7"><img src="${data.skills[3].items[0].icon}" alt="" />Docker</div>`;
+  }
+
+  function typeRole() {
+    const el = $("#typed");
+    if (!el) return;
+    const text = data.profile.role;
+    if (reduceMotion) {
+      el.textContent = text;
+      return;
+    }
+    let i = 0;
+    setTimeout(function tick() {
+      el.textContent = text.slice(0, ++i);
+      if (i < text.length) setTimeout(tick, 110);
+    }, 700);
+  }
+
+  /* ---------- 01. 소개 ---------- */
+  function renderAbout() {
+    const p = data.profile;
+    const live = data.projects.filter((x) => x.links.some((l) => l.kind === "live")).length;
+    const stats = [
+      { num: data.projects.length, label: "프로젝트" },
+      { num: live, label: "배포한 서비스" },
+      { num: data.certificates.length, label: "자격증" },
+    ];
+    $("#aboutBody").innerHTML = `
+      <div class="about__intro">
+        ${p.intro.map((t, i) => `<p class="reveal" style="--d:${i * 0.1}s">${esc(t)}</p>`).join("")}
+        <ul class="stats">
+          ${stats
+            .map(
+              (s, i) => `<li class="stat reveal-scale" style="--d:${0.15 + i * 0.1}s">
+                <strong class="stat__num" data-count="${s.num}">0</strong><span>${s.label}</span></li>`
+            )
+            .join("")}
+        </ul>
+      </div>
+      <div>
+        <h3 class="sub-title reveal">이렇게 개발합니다</h3>
+        <div class="approach-grid">
+          ${data.approach
+            .map(
+              (a, i) => `<article class="card approach reveal-up" style="--d:${i * 0.1}s">
+                <span class="approach__icon">${svg(ICONS[a.icon])}</span>
+                <h4>${esc(a.title)}</h4>
+                <p>${esc(a.desc)}</p>
+              </article>`
+            )
+            .join("")}
+        </div>
+      </div>`;
+  }
+
+  /* ---------- 02. 기술 ---------- */
+  function renderSkills() {
+    $("#skillsBody").innerHTML = data.skills
+      .map(
+        (g, gi) => `<article class="card skill-group ${gi % 2 ? "reveal-right" : "reveal-left"}" style="--d:${(gi % 2) * 0.1}s">
+          <header class="skill-group__head">
+            <h3>${esc(g.label)}</h3>
+            <span class="skill-group__en">${esc(g.category)}</span>
+          </header>
+          <ul class="chips">
+            ${g.items
+              .map(
+                (it, i) => `<li class="chip pop" style="--d:${0.2 + i * 0.06}s">
+                  <img src="${esc(it.icon)}" alt="" loading="lazy" class="${it.invert ? "invert-dark" : ""}" />${esc(it.name)}</li>`
+              )
+              .join("")}
+          </ul>
+        </article>`
+      )
+      .join("");
+  }
+
+  /* ---------- 03. 프로젝트 ---------- */
+  function coverArt(type) {
+    switch (type) {
+      case "lost":
+        return `
+          <div class="cv cv--lost">
+            <div class="cv-lost__half cv-lost__half--lost"><span>잃어버린 물건</span></div>
+            <div class="cv-lost__half cv-lost__half--found"><span>주운 물건</span></div>
+            <div class="cv-lost__link">${svg('<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>')}</div>
+            <div class="cv__title">분실물 찾기</div>
+          </div>`;
+      case "glog": {
+        // 고정된 패턴으로 잔디를 그린다 (매번 같은 모양)
+        let cells = "";
+        for (let i = 0; i < 7 * 18; i++) {
+          const r = Math.abs(Math.sin(i * 12.9898 + 78.233) * 43758.5453) % 1;
+          const lv = r < 0.18 ? 0 : r < 0.42 ? 1 : r < 0.68 ? 2 : r < 0.88 ? 3 : 4;
+          cells += `<i class="lv${lv}" style="--c:${i}"></i>`;
+        }
+        return `<div class="cv cv--glog"><div class="grass">${cells}</div><div class="cv__title">잔디로그</div></div>`;
+      }
+      case "starflow": {
+        let stars = "";
+        for (let i = 0; i < 22; i++) {
+          stars += `<i style="--x:${(i * 47) % 100}%;--y:${(i * 29) % 100}%;--t:${(i % 5) * 0.6}s"></i>`;
+        }
+        return `
+          <div class="cv cv--star">
+            <div class="stars">${stars}</div>
+            <div class="sf-copy">
+              <span class="sf-copy__eyebrow">학생·입시생 AI 자기관리</span>
+              <strong class="sf-copy__title">주머니 속<br />관리형 독서실 선생님</strong>
+              <ul class="sf-copy__list">
+                <li>${svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')}정해진 시간에 전화로 챙김</li>
+                <li>${svg('<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>')}기록으로 나를 분석</li>
+                <li>${svg('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>')}칭찬·독촉 세기 설정</li>
+              </ul>
+            </div>
+            <div class="phone">
+              <span class="phone__label">수신 전화</span>
+              <span class="phone__avatar">AI</span>
+              <strong class="phone__name">AI 선생님</strong>
+              <span class="phone__msg">공부할 시간이에요</span>
+              <span class="phone__btns"><i class="no"></i><i class="yes"></i></span>
+            </div>
+          </div>`;
+      }
+      case "cafe":
+        return `
+          <div class="cv cv--cafe">
+            <svg class="cafe" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="cafeSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffd59a"/><stop offset="1" stop-color="#f08a4b"/>
+                </linearGradient>
+                <linearGradient id="cafeBeam" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffd59a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/>
+                </linearGradient>
+                <radialGradient id="cafeGlow">
+                  <stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <!-- 창문과 오후 햇살 -->
+              <polygon class="cafe-beam" points="30,34 112,34 236,150 104,150" fill="url(#cafeBeam)"/>
+              <rect x="22" y="18" width="92" height="88" rx="5" fill="#5a3d28"/>
+              <rect x="27" y="23" width="82" height="78" rx="3" fill="url(#cafeSky)"/>
+              <circle class="cafe-sun" cx="88" cy="74" r="13" fill="#fff1c9" opacity=".85"/>
+              <path d="M68 23v78M27 62h82" stroke="#5a3d28" stroke-width="4"/>
+              <rect x="18" y="104" width="100" height="6" rx="2" fill="#6e4a30"/>
+              <g class="cafe-sign">
+                <path d="M52 23 60 32 68 23" fill="none" stroke="#3b2717" stroke-width="1"/>
+                <rect x="47" y="31" width="26" height="12" rx="2" fill="#2d1f14"/>
+                <text x="60" y="40" text-anchor="middle" font-size="7" font-weight="700" fill="#ffd59a">OPEN</text>
+              </g>
+              <!-- 창가 화분 -->
+              <g>
+                <ellipse cx="38" cy="92" rx="5" ry="10" fill="#4f8a4b" transform="rotate(-25 38 92)"/>
+                <ellipse cx="48" cy="90" rx="5" ry="11" fill="#5fa35a" transform="rotate(20 48 90)"/>
+                <ellipse cx="43" cy="88" rx="4" ry="11" fill="#6dbb66"/>
+                <path d="M34 96h18l-3 10h-12z" fill="#c7653c"/>
+              </g>
+
+              <!-- 조명 -->
+              <g class="cafe-lamp">
+                <line x1="178" y1="0" x2="178" y2="34" stroke="#1d140d" stroke-width="1.5"/>
+                <circle cx="178" cy="56" r="34" fill="url(#cafeGlow)"/>
+                <path d="M166 34h24l8 14h-40z" fill="#2f5d50"/>
+                <ellipse cx="178" cy="49" rx="6" ry="3" fill="#fff3cf"/>
+              </g>
+
+              <!-- 벽시계 (오후 3시) -->
+              <g>
+                <circle cx="266" cy="46" r="21" fill="#5a3d28"/>
+                <circle cx="266" cy="46" r="17" fill="#f6ead7"/>
+                <path d="M266 31v3M266 58v3M251 46h3M278 46h3" stroke="#5a3d28" stroke-width="1.5"/>
+                <path d="M266 46h9" stroke="#2d1f14" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M266 46v-12" stroke="#2d1f14" stroke-width="1.6" stroke-linecap="round"/>
+                <path class="cafe-sec" d="M266 48v-14" stroke="#c7653c" stroke-width=".8" stroke-linecap="round"/>
+                <circle cx="266" cy="46" r="1.6" fill="#2d1f14"/>
+              </g>
+              <text x="266" y="84" text-anchor="middle" font-size="9" font-weight="700" fill="#e9c9a1" opacity=".75" font-family="JetBrains Mono, monospace">15:00</text>
+
+              <!-- 테이블 -->
+              <rect x="0" y="150" width="320" height="50" fill="#4a3020"/>
+              <rect x="0" y="146" width="320" height="7" fill="#7a5235"/>
+
+              <!-- 커피 -->
+              <g class="cafe-steam" fill="none" stroke="#f3e6d3" stroke-width="2" stroke-linecap="round">
+                <path d="M218 120c-4-5 4-8 0-14"/>
+                <path d="M226 118c-4-5 4-8 0-14"/>
+                <path d="M234 120c-4-5 4-8 0-14"/>
+              </g>
+              <ellipse cx="226" cy="147" rx="22" ry="4" fill="#e9dcc6"/>
+              <path d="M211 124h30v11a15 13 0 0 1-30 0z" fill="#f6ecdd"/>
+              <circle cx="244" cy="132" r="5.5" fill="none" stroke="#f6ecdd" stroke-width="3"/>
+              <ellipse cx="226" cy="124" rx="15" ry="3" fill="#6b3f22"/>
+              <!-- 케이크 -->
+              <path d="M262 146l26-14v14z" fill="#f3d9b5"/>
+              <path d="M262 146l26-14v4l-26 13z" fill="#e58a9a"/>
+
+              <!-- 고양이 -->
+              <g class="cat">
+                <path class="cat-tail" d="M136 146c22 2 30-14 22-30" fill="none" stroke="#e9a560" stroke-width="7" stroke-linecap="round"/>
+                <path d="M100 148c-5-24 2-46 20-48 18 2 25 24 20 48z" fill="#e9a560"/>
+                <path d="M108 120c6 2 18 2 24 0M106 132c8 2 20 2 28 0" stroke="#c97f3a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <ellipse cx="120" cy="132" rx="9" ry="14" fill="#f8e3c4"/>
+                <ellipse cx="112" cy="148" rx="6" ry="3.5" fill="#f8e3c4"/>
+                <ellipse cx="128" cy="148" rx="6" ry="3.5" fill="#f8e3c4"/>
+                <g class="cat-head">
+                  <path class="cat-ear cat-ear--l" d="M105 88l2-18 12 10z" fill="#e9a560"/>
+                  <path class="cat-ear cat-ear--r" d="M135 88l-2-18-12 10z" fill="#e9a560"/>
+                  <path d="M107 84l1-9 6 5zM133 84l-1-9-6 5z" fill="#f2a7a7"/>
+                  <ellipse cx="120" cy="92" rx="18" ry="15" fill="#e9a560"/>
+                  <path d="M114 79l2 5M120 78v5M126 79l-2 5" stroke="#c97f3a" stroke-width="1.8" stroke-linecap="round"/>
+                  <ellipse cx="120" cy="99" rx="8" ry="5.5" fill="#f8e3c4"/>
+                  <g class="cat-eyes" fill="#2d1f14">
+                    <ellipse cx="113" cy="92" rx="2.2" ry="2.8"/>
+                    <ellipse cx="127" cy="92" rx="2.2" ry="2.8"/>
+                  </g>
+                  <path d="M118.5 97h3l-1.5 2z" fill="#e07a85"/>
+                  <path d="M120 99c-1 2-3 2-4 1M120 99c1 2 3 2 4 1" stroke="#8a5530" stroke-width=".9" fill="none" stroke-linecap="round"/>
+                  <g class="cat-blush" fill="#f2a7a7" opacity=".6">
+                    <ellipse cx="108" cy="98" rx="3" ry="1.6"/><ellipse cx="132" cy="98" rx="3" ry="1.6"/>
+                  </g>
+                  <path d="M104 97h-9M104 100l-8 2M136 97h9M136 100l8 2" stroke="#f8e3c4" stroke-width=".8" stroke-linecap="round"/>
+                </g>
+              </g>
+            </svg>
+            <div class="cv__title">오후 세 시</div>
+          </div>`;
+      default:
+        return `<div class="cv"></div>`;
+    }
+  }
+
+  function renderProjects() {
+    $("#projectsBody").innerHTML = data.projects
+      .map((pr, i) => {
+        const kind = pr.badges.some((b) => b.type === "solo") ? "solo" : "team";
+        return `<article class="project ${i % 2 ? "project--reverse reveal-right" : "reveal-left"}" data-kind="${kind}" id="project-${esc(pr.id)}">
+          <div class="project__cover" aria-hidden="true">${coverArt(pr.cover)}</div>
+          <div class="project__body">
+            <div class="badges">${pr.badges
+              .map((b) => `<span class="badge badge--${b.type}">${esc(b.text)}</span>`)
+              .join("")}</div>
+            <h3 class="project__title">${esc(pr.title)} <small>${esc(pr.subtitle)}</small></h3>
+            <p class="project__summary">${esc(pr.summary)}</p>
+            <ul class="project__features">${pr.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+            <ul class="tags" aria-label="사용 기술">${pr.stack.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+            <div class="project__actions">${pr.links.map((l) => linkButton(l)).join("")}</div>
+          </div>
+        </article>`;
+      })
+      .join("");
+
+    const filters = [
+      { key: "all", label: "전체" },
+      { key: "solo", label: "개인" },
+      { key: "team", label: "팀 · 협업" },
+    ];
+    const count = (k) => (k === "all" ? data.projects.length : $$(`.project[data-kind="${k}"]`).length);
+    const box = $("#projectFilter");
+    box.innerHTML = filters
+      .map(
+        (f, i) =>
+          `<button type="button" class="filter-btn${i === 0 ? " is-active" : ""}" data-filter="${f.key}" aria-pressed="${i === 0}">
+            ${f.label}<span>${count(f.key)}</span></button>`
+      )
+      .join("");
+    box.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      $$(".filter-btn", box).forEach((b) => {
+        b.classList.toggle("is-active", b === btn);
+        b.setAttribute("aria-pressed", b === btn);
+      });
+      const key = btn.dataset.filter;
+      $$(".project").forEach((card) => {
+        const show = key === "all" || card.dataset.kind === key;
+        card.classList.toggle("is-hidden", !show);
+        if (show) {
+          card.classList.remove("is-visible");
+          requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("is-visible")));
+        }
+      });
+    });
+  }
+
+  /* ---------- 04. 자격증 ---------- */
+  function renderCerts() {
+    $("#certBody").innerHTML = data.certificates
+      .map(
+        (c, i) => `<article class="card cert reveal-up" style="--d:${i * 0.12}s">
+          <span class="cert__icon">${svg(ICONS[c.icon] || ICONS.award)}</span>
+          <div class="cert__info">
+            <h3>${esc(c.name)}</h3>
+            <p>${esc(c.issuer)}</p>
+          </div>
+          <span class="cert__grade" aria-label="${esc(c.grade)}등급"><b>${esc(c.grade)}</b>등급</span>
+        </article>`
+      )
+      .join("");
+  }
+
+  /* ---------- 05. 연락 ---------- */
+  function renderContact() {
+    const p = data.profile;
+    $("#contactBody").innerHTML = `
+      <p class="contact__lead reveal">프로젝트, 협업 제안, 궁금한 점이 있다면 편하게 연락 주세요.</p>
+      <div class="contact-grid">
+        <article class="card contact-card reveal-left">
+          <span class="contact-card__icon">${svg(ICONS.mail)}</span>
+          <h3>이메일</h3>
+          <p class="contact-card__value">${esc(p.email)}</p>
+          <div class="contact-card__actions">
+            <a class="btn btn--primary" href="mailto:${esc(p.email)}">${svg(ICONS.mail)}메일 보내기</a>
+            <button class="btn btn--ghost" type="button" data-copy="${esc(p.email)}">${svg(ICONS.copy)}주소 복사</button>
+          </div>
+        </article>
+        <article class="card contact-card reveal-right">
+          <span class="contact-card__icon">${svg(ICONS.github)}</span>
+          <h3>GitHub</h3>
+          <p class="contact-card__value">@${esc(p.githubId)}</p>
+          <div class="contact-card__actions">
+            <a class="btn btn--primary" href="${esc(p.github)}" target="_blank" rel="noopener noreferrer">${svg(ICONS.github)}프로필 방문</a>
+          </div>
+        </article>
+      </div>`;
+  }
+
+  /* ---------- 애니메이션 · 상호작용 ---------- */
+  function setupReveal() {
+    const targets = $$(".reveal, .reveal-left, .reveal-right, .reveal-up, .reveal-scale, .project__cover");
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      $$("[data-count]").forEach((el) => (el.textContent = el.dataset.count));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          en.target.classList.add("is-visible");
+          $$("[data-count]", en.target).forEach(countUp);
+          if (en.target.matches("[data-count]")) countUp(en.target);
+          io.unobserve(en.target);
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+    );
+    targets.forEach((el) => io.observe(el));
+
+    // 메뉴 링크 등으로 한 번에 건너뛰어 화면을 스치지 않은 요소도 보이게 한다
+    let pending = targets;
+    const sweep = () => {
+      pending = pending.filter((el) => {
+        if (el.classList.contains("is-visible")) return false;
+        if (el.getBoundingClientRect().top < window.innerHeight) {
+          el.classList.add("is-visible");
+          $$("[data-count]", el).forEach(countUp);
+          io.unobserve(el);
+          return false;
+        }
+        return true;
+      });
+      if (!pending.length) window.removeEventListener("scroll", onScroll);
+    };
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      setTimeout(() => {
+        queued = false;
+        sweep();
+      }, 150);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  function countUp(el) {
+    if (el.dataset.done) return;
+    el.dataset.done = "1";
+    const end = Number(el.dataset.count);
+    const start = performance.now();
+    const dur = 900;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function setupScrollSpy() {
+    const links = $$(".nav__link");
+    const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          links.forEach((a) => a.classList.remove("is-active"));
+          const a = map.get(en.target.id);
+          if (a) a.classList.add("is-active");
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    $$("main section[id]").forEach((s) => io.observe(s));
+  }
+
+  function setupScroll() {
+    const header = $("#header");
+    const bar = $(".scroll-progress span");
+    const toTop = $("#toTop");
+    let lastY = window.scrollY;
+    let ticking = false;
+
+    const update = () => {
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+      header.classList.toggle("is-scrolled", y > 10);
+      const menuOpen = document.body.classList.contains("nav-open");
+      header.classList.toggle("is-hidden", !menuOpen && y > lastY && y > 400);
+      toTop.classList.toggle("is-show", y > 600);
+      lastY = y;
+      ticking = false;
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          requestAnimationFrame(update);
+          ticking = true;
+        }
+      },
+      { passive: true }
+    );
+    update();
+    toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
+  }
+
+  function setupMenu() {
+    const btn = $("#menuToggle");
+    const backdrop = $("#navBackdrop");
+    const setOpen = (open) => {
+      document.body.classList.toggle("nav-open", open);
+      btn.setAttribute("aria-expanded", open);
+      btn.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+      backdrop.hidden = !open;
+    };
+    btn.addEventListener("click", () => setOpen(!document.body.classList.contains("nav-open")));
+    backdrop.addEventListener("click", () => setOpen(false));
+    $$(".nav__link").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
+    window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => e.matches && setOpen(false));
+  }
+
+
+  function setupSpotlight() {
+    if (reduceMotion || !window.matchMedia("(pointer: fine)").matches) return;
+    const el = $(".spotlight");
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        el.style.setProperty("--mx", `${e.clientX}px`);
+        el.style.setProperty("--my", `${e.clientY}px`);
+      },
+      { passive: true }
+    );
+  }
+
+  function setupTilt() {
+    if (reduceMotion || !window.matchMedia("(pointer: fine)").matches) return;
+    $$(".project__cover").forEach((cover) => {
+      cover.addEventListener("pointermove", (e) => {
+        const r = cover.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        cover.style.setProperty("--rx", `${(-y * 6).toFixed(2)}deg`);
+        cover.style.setProperty("--ry", `${(x * 8).toFixed(2)}deg`);
+      });
+      cover.addEventListener("pointerleave", () => {
+        cover.style.setProperty("--rx", "0deg");
+        cover.style.setProperty("--ry", "0deg");
+      });
+    });
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("is-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("is-show"), 2200);
+  }
+
+  function setupCopy() {
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-copy]");
+      if (!btn) return;
+      const text = btn.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = Object.assign(document.createElement("textarea"), { value: text });
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      toast("이메일 주소를 복사했어요");
+    });
+  }
+
+  /* ---------- 시작 ---------- */
+  function init() {
+    renderHero();
+    renderAbout();
+    renderSkills();
+    renderProjects();
+    renderCerts();
+    renderContact();
+    $("#year").textContent = new Date().getFullYear();
+
+    document.body.classList.remove("is-loading");
+    document.body.classList.add("is-ready");
+
+    typeRole();
+    setupReveal();
+    setupScrollSpy();
+    setupTilt();
+  }
+
+  setupMenu();
+  setupScroll();
+  setupSpotlight();
+  setupCopy();
+
+  // 글꼴이 준비될 때까지 스켈레톤을 보여 준다 (최대 1.5초)
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+  const timeout = new Promise((r) => setTimeout(r, 1500));
+  Promise.race([fontsReady, timeout]).then(init);
+})();

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>김솔민 | SW 개발자 포트폴리오</title>
+  <meta name="description" content="문제를 정의하고, 구조로 풀어내는 소프트웨어 개발자 김솔민의 포트폴리오입니다." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="김솔민 | SW 개발자 포트폴리오" />
+  <meta property="og:description" content="문제를 정의하고, 구조로 풀어내는 소프트웨어 개발자입니다." />
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="is-loading">
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <div class="spotlight" aria-hidden="true"></div>
+
+  <!-- ===== 헤더 ===== -->
+  <header class="header" id="header">
+    <div class="header__inner container">
+      <a class="logo" href="#top" aria-label="맨 위로">
+        <span class="logo__bracket">&lt;</span>솔민<span class="logo__bracket">/&gt;</span>
+      </a>
+
+      <nav class="nav" id="nav" aria-label="주요 메뉴">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="#about"><span class="nav__num">01.</span>소개</a></li>
+          <li><a class="nav__link" href="#skills"><span class="nav__num">02.</span>기술</a></li>
+          <li><a class="nav__link" href="#projects"><span class="nav__num">03.</span>프로젝트</a></li>
+          <li><a class="nav__link" href="#certificates"><span class="nav__num">04.</span>자격증</a></li>
+          <li><a class="nav__link" href="#contact"><span class="nav__num">05.</span>연락</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="nav-backdrop" id="navBackdrop" hidden></div>
+
+  <main id="main">
+    <!-- ===== 히어로 ===== -->
+    <section class="hero container" id="top" aria-label="소개">
+      <div class="hero__text" id="heroText">
+        <!-- 스켈레톤: 내용이 준비되면 main.js 가 바꾼다 -->
+        <div class="skeleton sk-line" style="width: 9rem"></div>
+        <div class="skeleton sk-title" style="width: 70%"></div>
+        <div class="skeleton sk-title" style="width: 45%"></div>
+        <div class="skeleton sk-line" style="width: 85%"></div>
+        <div class="sk-row">
+          <div class="skeleton sk-btn"></div>
+          <div class="skeleton sk-btn"></div>
+          <div class="skeleton sk-btn"></div>
+        </div>
+      </div>
+      <div class="hero__visual" id="heroVisual">
+        <div class="skeleton sk-code"></div>
+      </div>
+      <a class="scroll-cue" href="#about" aria-label="아래로 스크롤">
+        <span class="scroll-cue__mouse"><span></span></span>
+      </a>
+    </section>
+
+    <!-- ===== 01. 소개 · 개발 방향 ===== -->
+    <section class="section container" id="about" aria-labelledby="about-title">
+      <h2 class="section__title reveal" id="about-title"><span class="section__num">01.</span>소개 &amp; 개발 방향</h2>
+      <div class="about" id="aboutBody">
+        <div class="about__intro">
+          <div class="skeleton sk-line"></div>
+          <div class="skeleton sk-line"></div>
+          <div class="skeleton sk-line" style="width: 60%"></div>
+        </div>
+        <div class="approach-grid">
+          <div class="skeleton sk-card"></div><div class="skeleton sk-card"></div>
+          <div class="skeleton sk-card"></div><div class="skeleton sk-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 02. 기술 ===== -->
+    <section class="section container" id="skills" aria-labelledby="skills-title">
+      <h2 class="section__title reveal" id="skills-title"><span class="section__num">02.</span>기술 스택</h2>
+      <div class="skills-grid" id="skillsBody">
+        <div class="skeleton sk-card"></div><div class="skeleton sk-card"></div>
+        <div class="skeleton sk-card"></div><div class="skeleton sk-card"></div>
+      </div>
+    </section>
+
+    <!-- ===== 03. 프로젝트 ===== -->
+    <section class="section container" id="projects" aria-labelledby="projects-title">
+      <h2 class="section__title reveal" id="projects-title"><span class="section__num">03.</span>프로젝트</h2>
+      <div class="project-filter reveal" id="projectFilter" role="group" aria-label="프로젝트 분류"></div>
+      <div class="projects" id="projectsBody">
+        <div class="skeleton sk-project"></div>
+        <div class="skeleton sk-project"></div>
+      </div>
+    </section>
+
+    <!-- ===== 04. 자격증 ===== -->
+    <section class="section container" id="certificates" aria-labelledby="cert-title">
+      <h2 class="section__title reveal" id="cert-title"><span class="section__num">04.</span>자격증</h2>
+      <div class="cert-grid" id="certBody">
+        <div class="skeleton sk-card"></div><div class="skeleton sk-card"></div><div class="skeleton sk-card"></div>
+      </div>
+    </section>
+
+    <!-- ===== 05. 연락 ===== -->
+    <section class="section container contact" id="contact" aria-labelledby="contact-title">
+      <h2 class="section__title section__title--center reveal" id="contact-title"><span class="section__num">05.</span>연락하기</h2>
+      <div id="contactBody">
+        <div class="skeleton sk-line" style="width: 60%; margin-inline: auto"></div>
+        <div class="sk-row sk-row--center">
+          <div class="skeleton sk-btn"></div><div class="skeleton sk-btn"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© <span id="year"></span> 김솔민</p>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" aria-label="맨 위로 이동">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">이 페이지는 JavaScript가 필요합니다. 브라우저에서 JavaScript를 켜 주세요.</div>
+  </noscript>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
