@@ -116,23 +116,9 @@
   /* ---------- 01. 소개 ---------- */
   function renderAbout() {
     const p = data.profile;
-    const live = data.projects.filter((x) => x.links.some((l) => l.kind === "live")).length;
-    const stats = [
-      { num: data.projects.length, label: "프로젝트" },
-      { num: live, label: "배포한 서비스" },
-      { num: data.certificates.length, label: "자격증" },
-    ];
     $("#aboutBody").innerHTML = `
       <div class="about__intro">
         ${p.intro.map((t, i) => `<p class="reveal" style="--d:${i * 0.1}s">${esc(t)}</p>`).join("")}
-        <ul class="stats">
-          ${stats
-            .map(
-              (s, i) => `<li class="stat reveal-scale" style="--d:${0.15 + i * 0.1}s">
-                <strong class="stat__num" data-count="${s.num}">0</strong><span>${s.label}</span></li>`
-            )
-            .join("")}
-        </ul>
       </div>
       <div>
         <h3 class="sub-title reveal">이렇게 개발합니다</h3>
@@ -443,7 +429,6 @@
     const targets = $$(".reveal, .reveal-left, .reveal-right, .reveal-up, .reveal-scale, .project__cover");
     if (reduceMotion || !("IntersectionObserver" in window)) {
       targets.forEach(reveal);
-      $$("[data-count]").forEach((el) => (el.textContent = el.dataset.count));
       return;
     }
     const io = new IntersectionObserver(
@@ -451,8 +436,6 @@
         entries.forEach((en) => {
           if (!en.isIntersecting) return;
           reveal(en.target);
-          $$("[data-count]", en.target).forEach(countUp);
-          if (en.target.matches("[data-count]")) countUp(en.target);
           io.unobserve(en.target);
         });
       },
@@ -467,7 +450,6 @@
         if (el.classList.contains("is-visible")) return false;
         if (el.getBoundingClientRect().top < window.innerHeight) {
           reveal(el);
-          $$("[data-count]", el).forEach(countUp);
           io.unobserve(el);
           return false;
         }
@@ -485,20 +467,6 @@
       }, 150);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-  }
-
-  function countUp(el) {
-    if (el.dataset.done) return;
-    el.dataset.done = "1";
-    const end = Number(el.dataset.count);
-    const start = performance.now();
-    const dur = 900;
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / dur);
-      el.textContent = Math.round(end * (1 - Math.pow(1 - t, 3)));
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
   }
 
   function setupScrollSpy() {

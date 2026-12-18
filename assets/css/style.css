@@ -377,12 +377,6 @@ body::before {
   color: var(--text-2);
   transition: color 0.25s;
 }
-.nav__num {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  color: var(--accent);
-  margin-right: 4px;
-}
 .nav__link::after {
   content: "";
   position: absolute;
@@ -724,12 +718,6 @@ body::before {
 .section__title--center::after {
   display: none;
 }
-.section__num {
-  font-family: var(--mono);
-  font-size: 0.65em;
-  font-weight: 600;
-  color: var(--accent);
-}
 .sub-title {
   margin-bottom: 18px;
   font-size: 1.15rem;
@@ -754,33 +742,6 @@ body::before {
   font-size: 1.25rem;
   font-weight: 600;
   color: var(--text);
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-top: 28px;
-}
-.stat {
-  padding: 18px 12px;
-  text-align: center;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-.stat__num {
-  display: block;
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1.1;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.stat span {
-  font-size: 0.85rem;
-  color: var(--text-2);
 }
 .approach-grid {
   display: grid;
@@ -1860,12 +1821,6 @@ body::before {
   .cert-grid,
   .contact-grid {
     grid-template-columns: 1fr;
-  }
-  .stats {
-    gap: 8px;
-  }
-  .stat__num {
-    font-size: 1.6rem;
   }
   .project__actions .btn {
     flex: 1 1 auto;
