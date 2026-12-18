@@ -856,9 +856,6 @@ body::before {
 .skill-group {
   padding: 24px;
 }
-.skill-group:first-child {
-  grid-column: span 2;
-}
 .skill-group__head {
   display: flex;
   align-items: baseline;
@@ -890,6 +887,35 @@ body::before {
   font-weight: 600;
   font-size: 0.95rem;
   transition: transform 0.3s var(--ease), border-color 0.3s;
+}
+.chip--main {
+  border-color: rgba(245, 196, 81, 0.45);
+}
+.chip__star {
+  margin-left: -4px;
+  color: #f5c451;
+  font-size: 0.85rem;
+}
+.chip__glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: rgba(124, 140, 255, 0.16);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.skills__legend {
+  margin: -12px 0 20px;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+.skills__legend span {
+  color: #f5c451;
 }
 .chip:hover {
   transform: translateY(-3px);
@@ -1178,29 +1204,9 @@ body::before {
   color: #b9b2ff;
 }
 .sf-copy__title {
-  font-size: clamp(0.95rem, 2vw, 1.35rem);
+  font-size: clamp(1.05rem, 2.4vw, 1.6rem);
   line-height: 1.3;
   letter-spacing: -0.03em;
-}
-.sf-copy__list {
-  display: grid;
-  gap: 5px;
-  margin-top: 4px;
-}
-.sf-copy__list li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: clamp(0.6rem, 1.05vw, 0.76rem);
-  color: #d9d6ff;
-}
-.sf-copy__list .ico {
-  width: 1.4em;
-  height: 1.4em;
-  padding: 3px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
 }
 .phone {
   position: relative;
@@ -1872,12 +1878,13 @@ body::before {
   .skills-grid {
     grid-template-columns: 1fr;
   }
-  .skill-group:first-child {
-    grid-column: auto;
-  }
 }
 
 @media (max-width: 640px) {
+  .skill-group__head {
+    flex-direction: column;
+    gap: 2px;
+  }
   :root {
     --header-h: 60px;
   }

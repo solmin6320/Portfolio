@@ -10,10 +10,9 @@ window.PORTFOLIO = {
     name: "김솔민",
     nameEn: "Kim Solmin",
     role: "SW 개발자",
-    tagline: "문제를 정의하고, 구조로 풀어내는 소프트웨어 개발자입니다.",
+    tagline: "문제를 정의하고, 구조로 풀어내는 개발자입니다.",
     intro: [
-      "요구사항을 먼저 정리하고, 그 위에 구조를 세워 문제를 풀어 갑니다.",
-      "소프트웨어 공학의 원칙을 바탕으로 애자일 방식으로 개발합니다. 작은 단위로 나누어 만들고, 자주 확인하며, 꾸준히 개선합니다.",
+      "소프트웨어 개발 공학을 토대로 한 애자일 개발을 지향하며, 주로 Java와 Spring Boot로 백엔드를 개발합니다.",
     ],
     email: "solmin6320@gmail.com",
     github: "https://github.com/solmin6320",
@@ -35,59 +34,86 @@ window.PORTFOLIO = {
     {
       icon: "shield",
       title: "규칙으로 지키는 품질",
-      desc: "GitHub Flow, PR 리뷰, Git 훅으로 실수를 막고 테스트를 통과한 코드만 합칩니다.",
+      desc: "GitHub Flow 브랜치 전략을 사용하며 PR로만 병합하고, Git 훅으로 규칙 위반과 테스트 실패를 미리 막습니다.",
     },
     {
       icon: "rocket",
       title: "배포까지 책임지는 개발",
-      desc: "Docker와 GitHub Actions로 빌드·테스트·배포를 자동화하고 실제 서비스로 운영합니다.",
+      desc: "Docker와 GitHub Actions로 빌드·테스트를 자동화하고, 만든 서비스를 직접 배포해 운영합니다.",
     },
   ],
 
+  // main: true 는 주력 기술(★). icon 이 없는 기술은 glyph 글자를 아이콘 자리에 보여 줍니다.
   skills: [
     {
       category: "Language",
       label: "언어",
       items: [
-        { name: "Java", icon: `${ICON}/java/java-original.svg` },
+        { name: "Java", icon: `${ICON}/java/java-original.svg`, main: true },
         { name: "Rust", icon: `${ICON}/rust/rust-original.svg`, invert: true },
         { name: "HTML", icon: `${ICON}/html5/html5-original.svg` },
         { name: "CSS", icon: `${ICON}/css3/css3-original.svg` },
         { name: "JavaScript", icon: `${ICON}/javascript/javascript-original.svg` },
+        { name: "TypeScript", icon: `${ICON}/typescript/typescript-original.svg` },
+        { name: "Python", icon: `${ICON}/python/python-original.svg` },
       ],
     },
     {
-      category: "Framework",
-      label: "프레임워크",
+      category: "Framework & Library",
+      label: "프레임워크 · 라이브러리",
       items: [
-        { name: "Spring Boot", icon: `${ICON}/spring/spring-original.svg` },
+        { name: "Spring Boot", icon: `${ICON}/spring/spring-original.svg`, main: true },
         { name: "Spring Security", icon: `${ICON}/spring/spring-original.svg` },
+        { name: "Spring Data JPA", icon: `${ICON}/spring/spring-original.svg` },
+        { name: "QueryDSL", glyph: "Q" },
+        { name: "WebSocket (STOMP)", glyph: "⇄" },
+        { name: "JUnit", icon: `${ICON}/junit/junit-original.svg` },
+        { name: "React", icon: `${ICON}/react/react-original.svg` },
+        { name: "Tailwind CSS", icon: `${ICON}/tailwindcss/tailwindcss-original.svg` },
+      ],
+    },
+    {
+      category: "API",
+      label: "API",
+      items: [
+        { name: "REST API", glyph: "{ }" },
+        { name: "GraphQL", icon: `${ICON}/graphql/graphql-plain.svg` },
       ],
     },
     {
       category: "Database",
       label: "데이터베이스",
       items: [
-        { name: "MariaDB", icon: `${ICON}/mariadb/mariadb-original.svg` },
+        { name: "MariaDB", icon: `${ICON}/mariadb/mariadb-original.svg`, main: true },
         { name: "Oracle DB", icon: `${ICON}/oracle/oracle-original.svg` },
+        { name: "PostgreSQL", icon: `${ICON}/postgresql/postgresql-original.svg` },
         { name: "Redis", icon: `${ICON}/redis/redis-original.svg` },
         { name: "MongoDB", icon: `${ICON}/mongodb/mongodb-original.svg` },
+        { name: "Flyway", icon: `${ICON}/flyway/flyway-original.svg` },
       ],
     },
     {
       category: "Infra & Cloud",
       label: "인프라 · 클라우드",
       items: [
-        { name: "Docker", icon: `${ICON}/docker/docker-original.svg` },
-        { name: "AWS", icon: `${ICON}/amazonwebservices/amazonwebservices-original.svg`, invert: true },
-        { name: "Vercel", icon: `${ICON}/vercel/vercel-original.svg`, invert: true },
+        { name: "Docker", icon: `${ICON}/docker/docker-original.svg`, main: true },
+        { name: "AWS", icon: `${ICON}/amazonwebservices/amazonwebservices-original.svg`, invert: true, main: true },
+        { name: "Vercel", icon: `${ICON}/vercel/vercel-original.svg`, invert: true, main: true },
         { name: "Firebase", icon: `${ICON}/firebase/firebase-original.svg` },
+        { name: "GitHub Actions", icon: `${ICON}/githubactions/githubactions-original.svg` },
+        { name: "Render", glyph: "R" },
       ],
     },
     {
       category: "Tool",
       label: "협업 · 도구",
-      items: [{ name: "Git", icon: `${ICON}/git/git-original.svg` }],
+      items: [
+        { name: "Git", icon: `${ICON}/git/git-original.svg`, main: true },
+        { name: "GitHub Projects", icon: `${ICON}/github/github-original.svg`, invert: true },
+        { name: "Notion", icon: `${ICON}/notion/notion-original.svg`, invert: true },
+        { name: "Swagger", icon: `${ICON}/swagger/swagger-original.svg` },
+        { name: "Postman", icon: `${ICON}/postman/postman-original.svg` },
+      ],
     },
   ],
 
@@ -107,7 +133,7 @@ window.PORTFOLIO = {
         "분실 글과 습득 글을 조건과 유사도로 자동 매칭하고, 경찰청 공공데이터 습득물과도 매칭",
         "SSE 실시간 알림과 WebSocket(STOMP) 1:1 채팅, 전화번호·계좌번호·이메일 자동 가림",
         "JWT 액세스 토큰 + HttpOnly 쿠키 리프레시 토큰, 로그인 5회 실패 시 잠금",
-        "GitHub Actions로 CI · 배포 자동화, Docker로 AWS EC2에 배포",
+        "GitHub Actions로 CI·배포를 자동화하고, Docker 컨테이너로 AWS EC2에서 운영",
       ],
       stack: ["Java 21", "Spring Boot", "Spring Security", "MariaDB", "Redis", "QueryDSL", "Docker", "AWS"],
       links: [
@@ -142,7 +168,7 @@ window.PORTFOLIO = {
       id: "starflow",
       cover: "starflow",
       title: "STARFLOW",
-      subtitle: "Tmax IT 희망학교 팀 프로젝트",
+      subtitle: "Tmax IT 희망학교",
       badges: [
         { text: "팀 프로젝트", type: "team" },
         { text: "풀스택", type: "role" },
@@ -153,9 +179,9 @@ window.PORTFOLIO = {
         "정해진 시간에 AI 선생님이 전화로 챙겨 주는 학습 관리",
         "2주 동안 기록이 쌓이면 '나도 몰랐던 나'를 알려 주고, 칭찬·독촉의 세기는 직접 설정",
         "Google 계정 로그인, PC와 모바일을 모두 지원하는 화면",
-        "백엔드(Spring Boot)와 프론트엔드(React) 개발에 모두 참여",
+        "백엔드는 Render, 프론트엔드는 Vercel에 나누어 배포",
       ],
-      stack: ["Java 21", "Spring Boot", "React", "TypeScript", "Vite", "Tailwind CSS", "Vercel"],
+      stack: ["Java 21", "Spring Boot", "PostgreSQL", "OpenAI API", "React", "TypeScript", "Vite", "Tailwind CSS", "Render", "Vercel"],
       links: [
         { label: "서비스 보기", url: "https://project-fe-eosin.vercel.app/", kind: "live" },
         { label: "GitHub 조직", url: "https://github.com/Tmax-IT-Hope-School", kind: "github" },
@@ -167,19 +193,19 @@ window.PORTFOLIO = {
       title: "카페 '오후 세 시'",
       subtitle: "cafe-3pm",
       badges: [
-        { text: "협업 프로젝트", type: "team" },
+        { text: "팀 프로젝트", type: "team" },
         { text: "팀장 · 개발", type: "role" },
         { text: "진행 중", type: "progress" },
       ],
       summary:
-        "학교 정문 건너편 카페 '오후 세 시'의 홈페이지를 HTML/CSS/JavaScript와 Firebase로 만드는 협업 프로젝트입니다.",
+        "학교 정문 건너편 카페 '오후 세 시'의 홈페이지를 HTML/CSS/JavaScript와 Firebase로 만드는 팀 프로젝트입니다.",
       features: [
         "모든 작업을 이슈에서 시작하는 칸반 보드 기반 애자일 진행",
         "GitHub Flow 브랜치 전략과 PR로만 main에 병합",
         "Git 훅으로 브랜치 이름·직접 커밋·테스트 실패를 자동으로 차단",
         "팀장으로서 저장소 규칙과 개발 흐름을 설계하고 함께 개발",
       ],
-      stack: ["HTML", "CSS", "JavaScript", "Firebase", "GitHub Flow"],
+      stack: ["HTML", "CSS", "JavaScript", "Firebase"],
       links: [
         { label: "GitHub", url: "https://github.com/solmin6320/cafe-3pm", kind: "github" },
         { label: "서비스 준비 중", url: null, kind: "pending" },

@@ -64,7 +64,7 @@
       `  ${s("t", "String")} name   = ${s("str", `"${p.name}"`)};`,
       `  ${s("t", "String")} role   = ${s("str", `"${p.role}"`)};`,
       `  ${s("t", "String")} method = ${s("str", '"Agile"')};`,
-      `  ${s("t", "String")}[] base = { ${s("str", '"SW Engineering"')} };`,
+      `  ${s("t", "String")}[] base = { ${s("str", '"Software Engineering"')} };`,
       ``,
       `  ${s("k", "void")} ${s("f", "work")}() {`,
       `    ${s("f", "define")}(problem);    ${s("c", "// 문제 정의")}`,
@@ -84,9 +84,17 @@
           .map((l, i) => `<span class="code-line" style="--l:${i}"><span class="ln">${i + 1}</span>${l || " "}</span>`)
           .join("")}</code></pre>
       </figure>
-      <div class="float-chip float-chip--1 hero-in" style="--i:5"><img src="${data.skills[0].items[0].icon}" alt="" />Java</div>
-      <div class="float-chip float-chip--2 hero-in" style="--i:6"><img src="${data.skills[1].items[0].icon}" alt="" />Spring Boot</div>
-      <div class="float-chip float-chip--3 hero-in" style="--i:7"><img src="${data.skills[3].items[0].icon}" alt="" />Docker</div>`;
+      <div class="float-chip float-chip--1 hero-in" style="--i:5"><img src="${skillIcon("Java")}" alt="" />Java</div>
+      <div class="float-chip float-chip--2 hero-in" style="--i:6"><img src="${skillIcon("Spring Boot")}" alt="" />Spring Boot</div>
+      <div class="float-chip float-chip--3 hero-in" style="--i:7"><img src="${skillIcon("Docker")}" alt="" />Docker</div>`;
+  }
+
+  function skillIcon(name) {
+    for (const g of data.skills) {
+      const it = g.items.find((x) => x.name === name);
+      if (it) return esc(it.icon);
+    }
+    return "";
   }
 
   function typeRole() {
@@ -153,8 +161,12 @@
           <ul class="chips">
             ${g.items
               .map(
-                (it, i) => `<li class="chip pop" style="--d:${0.2 + i * 0.06}s">
-                  <img src="${esc(it.icon)}" alt="" loading="lazy" class="${it.invert ? "invert-dark" : ""}" />${esc(it.name)}</li>`
+                (it, i) => `<li class="chip pop${it.main ? " chip--main" : ""}" style="--d:${0.2 + i * 0.06}s">
+                  ${
+                    it.icon
+                      ? `<img src="${esc(it.icon)}" alt="" loading="lazy" class="${it.invert ? "invert-dark" : ""}" />`
+                      : `<span class="chip__glyph" aria-hidden="true">${esc(it.glyph || "•")}</span>`
+                  }${esc(it.name)}${it.main ? `<span class="chip__star" aria-hidden="true">★</span><span class="sr-only">(주력)</span>` : ""}</li>`
               )
               .join("")}
           </ul>
@@ -195,11 +207,6 @@
             <div class="sf-copy">
               <span class="sf-copy__eyebrow">학생·입시생 AI 자기관리</span>
               <strong class="sf-copy__title">주머니 속<br />관리형 독서실 선생님</strong>
-              <ul class="sf-copy__list">
-                <li>${svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')}정해진 시간에 전화로 챙김</li>
-                <li>${svg('<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/>')}기록으로 나를 분석</li>
-                <li>${svg('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>')}칭찬·독촉 세기 설정</li>
-              </ul>
             </div>
             <div class="phone">
               <span class="phone__label">수신 전화</span>
@@ -342,7 +349,7 @@
     const filters = [
       { key: "all", label: "전체" },
       { key: "solo", label: "개인" },
-      { key: "team", label: "팀 · 협업" },
+      { key: "team", label: "팀" },
     ];
     const count = (k) => (k === "all" ? data.projects.length : $$(`.project[data-kind="${k}"]`).length);
     const box = $("#projectFilter");
