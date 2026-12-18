@@ -452,7 +452,8 @@
           io.unobserve(en.target);
         });
       },
-      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+      // 요소가 화면에 들어오자마자 등장시켜, 한 번 더 내려야 내용이 보이는 일이 없게 한다
+      { threshold: 0, rootMargin: "0px 0px -24px 0px" }
     );
     targets.forEach((el) => io.observe(el));
 
@@ -480,6 +481,161 @@
       }, 150);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  /* 메뉴·버튼으로 섹션에 이동할 때, 섹션이 화면에 다 들어가면 가운데에 두고
+     넘치면 제목이 헤더 바로 아래에 오게 한다 (섹션 위 여백 때문에 내용이 아래로 밀려 잘리던 문제) */
+  function setupAnchors() {
+    const header = $("#header");
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const id = a.getAttribute("href").slice(1);
+      const sec = id && document.getElementById(id);
+      if (!sec || !sec.classList.contains("section")) return;
+      e.preventDefault();
+      const cs = getComputedStyle(sec);
+      const rect = sec.getBoundingClientRect();
+      const start = rect.top + window.scrollY + parseFloat(cs.paddingTop);
+      const end = rect.bottom + window.scrollY - parseFloat(cs.paddingBottom);
+      const offset = header.offsetHeight + 12;
+      const avail = window.innerHeight - offset;
+      const h = end - start;
+      const gap = h <= avail ? (avail - h) / 2 : 0;
+      window.scrollTo({ top: Math.max(0, start - offset - gap), behavior: reduceMotion ? "auto" : "smooth" });
+      history.replaceState(null, "", `#${id}`);
+      sec.setAttribute("tabindex", "-1");
+      sec.focus({ preventScroll: true });
+    });
+  }
+
+  /* 한 화면씩 맞춤: 화면에 다 들어가는 섹션·프로젝트는 가운데에, 넘치는 것은 시작(제목)에 맞춘다 */
+  function setupSnap() {
+    const header = $("#header");
+    const apply = () => {
+      const avail = window.innerHeight - header.offsetHeight - 12;
+      $$("[data-snap]").forEach((el) => el.removeAttribute("data-snap"));
+      $$(".section").forEach((sec) => {
+        const cs = getComputedStyle(sec);
+        const h = sec.offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        // 프로젝트처럼 안쪽에 맞춤 지점이 따로 있는 섹션은 제목에만 맞춰, 사이에서 어중간하게 멈추지 않게 한다
+        if ($(".project", sec)) {
+          $(".section__title", sec).dataset.snap = "start";
+          return;
+        }
+        // 긴 섹션은 섹션 전체를 맞춤 영역으로 둬서 그 안에서는 자유롭게 스크롤되고, 제목이 헤더 바로 아래에 온다.
+        // 맞춤 영역은 위아래 여백을 뺀 내용 부분으로 줄인다 (여백 때문에 한 번 더 스크롤해야 하는 일을 막는다)
+        sec.dataset.snap = h > avail ? "start" : "center";
+        sec.style.scrollMarginTop = `-${cs.paddingTop}`;
+        sec.style.scrollMarginBottom = `-${cs.paddingBottom}`;
+      });
+      const projects = $$(".project:not(.is-hidden)");
+      projects.forEach((pr) => {
+        pr.dataset.snap = pr.offsetHeight <= avail ? "center" : "start";
+      });
+      // 프로젝트 제목에서 멈췄을 때 첫 프로젝트가 이미 다 보이면, 첫 프로젝트 맞춤은 빼서 조금씩 두 번 멈추지 않게 한다
+      const title = $("#projects .section__title");
+      if (title && projects[0]) {
+        const offset = header.offsetHeight + 12;
+        const titleY = title.getBoundingClientRect().top + window.scrollY - offset;
+        const firstBottom = projects[0].getBoundingClientRect().bottom + window.scrollY - titleY;
+        if (firstBottom <= window.innerHeight) projects[0].removeAttribute("data-snap");
+      }
+    };
+    apply();
+    let t;
+    window.addEventListener("resize", () => {
+      clearTimeout(t);
+      t = setTimeout(apply, 200);
+    });
+    // 프로젝트 필터로 보이는 카드가 바뀌면 다시 계산한다
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".filter-btn")) setTimeout(apply, 50);
+    });
+    if (document.fonts) document.fonts.ready.then(apply);
+    setupWheelPaging(header);
+  }
+
+  /* 마우스 휠·트랙패드: 브라우저 기본 맞춤은 너무 빨라서, 다음 맞춤 지점까지 직접 천천히 이동시킨다.
+     터치와 키보드는 CSS scroll-snap이 그대로 처리한다. */
+  function setupWheelPaging(header) {
+    if (reduceMotion) return;
+    const html = document.documentElement;
+    const DURATION = 700;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    // 멈출 위치 목록: 맞춤 지점과 같고, 화면보다 긴 영역은 그 안을 한 화면씩 나눠 내려간다
+    const stops = () => {
+      const offset = header.offsetHeight + 12;
+      const avail = window.innerHeight - offset;
+      const max = html.scrollHeight - window.innerHeight;
+      const ys = [0, max];
+      const box = (el) => {
+        const r = el.getBoundingClientRect();
+        let top = r.top + window.scrollY;
+        let bottom = r.bottom + window.scrollY;
+        if (el.classList.contains("section")) {
+          const cs = getComputedStyle(el);
+          top += parseFloat(cs.paddingTop);
+          bottom -= parseFloat(cs.paddingBottom);
+        }
+        return [top, bottom];
+      };
+      $$("[data-snap]").forEach((el) => {
+        // 섹션 제목은 등장 효과로 조금 내려가 있을 수 있어 섹션 내용의 시작을 쓴다
+        const target = el.classList.contains("section__title") ? el.closest(".section") : el;
+        const [top, bottom] = box(target);
+        if (el.dataset.snap === "center") {
+          ys.push((top + bottom) / 2 - offset - avail / 2);
+          return;
+        }
+        ys.push(top - offset);
+        if (target === el) {
+          // 긴 영역 안쪽: 한 화면씩 내려가다가 끝은 영역의 아래쪽에 맞춘다
+          const end = bottom - window.innerHeight; // CSS 맞춤 영역의 끝과 같은 위치
+          for (let y = top - offset + avail * 0.85; y < end; y += avail * 0.85) ys.push(y);
+          if (end > top - offset) ys.push(end);
+        }
+      });
+      return [...new Set(ys.map((y) => Math.round(Math.min(Math.max(y, 0), max))))].sort((a, b) => a - b);
+    };
+
+    let busy = false;
+    let lastWheel = 0;
+    const go = (to) => {
+      busy = true;
+      const from = window.scrollY;
+      const start = performance.now();
+      html.style.scrollSnapType = "none"; // 이동 중에는 CSS 맞춤이 끼어들지 않게 잠시 끈다
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / DURATION);
+        window.scrollTo({ top: from + (to - from) * ease(t), behavior: "instant" });
+        if (t < 1) requestAnimationFrame(step);
+        else {
+          html.style.scrollSnapType = "";
+          busy = false;
+        }
+      };
+      requestAnimationFrame(step);
+    };
+
+    window.addEventListener(
+      "wheel",
+      (e) => {
+        if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || document.body.classList.contains("nav-open")) return;
+        e.preventDefault();
+        const now = performance.now();
+        // 트랙패드 관성처럼 이어지는 휠 입력은 한 번의 이동으로 본다
+        const continuous = now - lastWheel < 200;
+        lastWheel = now;
+        if (busy || continuous || Math.abs(e.deltaY) < 2) return;
+        const y = window.scrollY;
+        const list = stops();
+        const next = e.deltaY > 0 ? list.find((v) => v > y + 8) : [...list].reverse().find((v) => v < y - 8);
+        if (next !== undefined) go(next);
+      },
+      { passive: false }
+    );
   }
 
   function setupScrollSpy() {
@@ -634,11 +790,13 @@
 
     typeRole();
     setupReveal();
+    setupSnap();
     setupScrollSpy();
     setupTilt();
   }
 
   setupMenu();
+  setupAnchors();
   setupScroll();
   setupSpotlight();
   setupCopy();

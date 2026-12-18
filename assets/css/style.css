@@ -46,6 +46,9 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 12px);
+  /* 스크롤 한 번에 다음 섹션·프로젝트로 넘어간다. 화면보다 긴 섹션 안에서는 평소처럼 스크롤된다
+     (맞춤 지점은 main.js setupSnap) */
+  scroll-snap-type: y mandatory;
   -webkit-text-size-adjust: 100%;
 }
 body {
@@ -337,10 +340,23 @@ body::before {
   transition: transform 0.4s var(--ease), background-color 0.3s, border-color 0.3s;
   border-bottom: 1px solid transparent;
 }
-.header.is-scrolled {
+/* 흐림 배경은 가상 요소에 둔다. 헤더 자체에 backdrop-filter를 주면
+   헤더가 고정 위치 요소의 기준이 되어 모바일 메뉴 패널이 헤더 높이로 잘린다. */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: color-mix(in srgb, var(--bg) 78%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.header.is-scrolled::before {
+  opacity: 1;
+}
+.header.is-scrolled {
   border-bottom-color: var(--border);
 }
 .header.is-hidden {
@@ -495,6 +511,7 @@ body::before {
    ========================================================= */
 .hero {
   position: relative;
+  scroll-snap-align: start;
   min-height: 100svh;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
@@ -697,6 +714,15 @@ body::before {
    ========================================================= */
 .section {
   padding-block: clamp(72px, 10vw, 120px);
+}
+.section:focus {
+  outline: none;
+}
+[data-snap="start"] {
+  scroll-snap-align: start;
+}
+[data-snap="center"] {
+  scroll-snap-align: center;
 }
 .section__title {
   display: flex;
@@ -1458,6 +1484,8 @@ body::before {
    푸터 · 기타
    ========================================================= */
 .footer {
+  /* 맨 아래 푸터까지 내려갈 수 있게 맞춤 지점을 둔다 */
+  scroll-snap-align: end;
   padding: 32px 24px 40px;
   text-align: center;
   font-size: 0.85rem;
@@ -1541,7 +1569,7 @@ body::before {
 .reveal-right,
 .reveal-scale {
   opacity: 0;
-  transition: opacity 0.8s var(--ease), transform 0.9s var(--ease);
+  transition: opacity 0.6s var(--ease), transform 0.7s var(--ease);
   transition-delay: var(--d, 0s);
 }
 .reveal {
