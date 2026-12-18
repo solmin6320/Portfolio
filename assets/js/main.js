@@ -30,6 +30,7 @@
     slide: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/>',
     doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
     award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',
+    cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
   };
 
   /* ---------- 공용 버튼 ---------- */
@@ -165,7 +166,9 @@
                   ${
                     it.icon
                       ? `<img src="${esc(it.icon)}" alt="" loading="lazy" class="${it.invert ? "invert-dark" : ""}" />`
-                      : `<span class="chip__glyph" aria-hidden="true">${esc(it.glyph || "•")}</span>`
+                      : it.shape && ICONS[it.shape]
+                        ? `<span class="chip__glyph chip__glyph--icon" aria-hidden="true">${svg(ICONS[it.shape])}</span>`
+                        : `<span class="chip__glyph" aria-hidden="true">${esc(it.glyph || "•")}</span>`
                   }${esc(it.name)}${it.main ? `<span class="chip__star" aria-hidden="true">★</span><span class="sr-only">(주력)</span>` : ""}</li>`
               )
               .join("")}
@@ -386,10 +389,9 @@
         (c, i) => `<article class="card cert reveal-up" style="--d:${i * 0.12}s">
           <span class="cert__icon">${svg(ICONS[c.icon] || ICONS.award)}</span>
           <div class="cert__info">
-            <h3>${esc(c.name)}</h3>
+            <h3>${esc(c.name)}(${esc(c.grade)})</h3>
             <p>${esc(c.issuer)}</p>
           </div>
-          <span class="cert__grade"><b>${esc(c.grade)}</b>등급</span>
         </article>`
       )
       .join("");

@@ -43,7 +43,7 @@ window.PORTFOLIO = {
     },
   ],
 
-  // main: true 는 주력 기술(★). icon 이 없는 기술은 glyph 글자를 아이콘 자리에 보여 줍니다.
+  // main: true 는 주력 기술(★). icon 이 없는 기술은 shape(main.js 의 선 아이콘)나 glyph 글자를 대신 보여 줍니다.
   skills: [
     {
       category: "Language",
@@ -65,8 +65,6 @@ window.PORTFOLIO = {
         { name: "Spring Boot", icon: `${ICON}/spring/spring-original.svg`, main: true },
         { name: "Spring Security", icon: `${ICON}/spring/spring-original.svg` },
         { name: "Spring Data JPA", icon: `${ICON}/spring/spring-original.svg` },
-        { name: "QueryDSL", glyph: "Q" },
-        { name: "WebSocket (STOMP)", glyph: "⇄" },
         { name: "JUnit", icon: `${ICON}/junit/junit-original.svg` },
         { name: "React", icon: `${ICON}/react/react-original.svg` },
         { name: "Tailwind CSS", icon: `${ICON}/tailwindcss/tailwindcss-original.svg` },
@@ -76,7 +74,7 @@ window.PORTFOLIO = {
       category: "API",
       label: "API",
       items: [
-        { name: "REST API", glyph: "{ }" },
+        { name: "REST API", shape: "cloud" },
         { name: "GraphQL", icon: `${ICON}/graphql/graphql-plain.svg` },
       ],
     },
@@ -101,7 +99,7 @@ window.PORTFOLIO = {
         { name: "Vercel", icon: `${ICON}/vercel/vercel-original.svg`, invert: true, main: true },
         { name: "Firebase", icon: `${ICON}/firebase/firebase-original.svg` },
         { name: "GitHub Actions", icon: `${ICON}/githubactions/githubactions-original.svg` },
-        { name: "Render", glyph: "R" },
+        { name: "Render", icon: "https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/render.svg", invert: true },
       ],
     },
     {

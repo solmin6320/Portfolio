@@ -909,6 +909,11 @@ body::before {
   font-weight: 700;
   white-space: nowrap;
 }
+.chip__glyph--icon svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.2;
+}
 .skills__legend {
   margin: -12px 0 20px;
   color: var(--text-2);
@@ -1404,24 +1409,6 @@ body::before {
 .cert__info p {
   font-size: 0.85rem;
   color: var(--text-3);
-}
-.cert__grade {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  flex: none;
-  border-radius: 50%;
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--accent);
-  border: 2px solid var(--accent);
-  background: var(--accent-soft);
-}
-.cert__grade b {
-  font-size: 1.35rem;
-  font-weight: 800;
 }
 
 /* =========================================================
