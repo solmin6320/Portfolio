@@ -432,6 +432,17 @@
       el.classList.add("reveal-done");
       el.removeEventListener("transitionend", done);
     };
+    // 안쪽 칩(.pop)도 각자 등장이 끝나면 순차 지연을 없애, 마우스를 떼자마자 원래대로 돌아오게 한다
+    $$(".pop", el).forEach((p) => {
+      const fin = (e) => {
+        if (e && (e.target !== p || e.propertyName !== "opacity")) return;
+        p.classList.add("pop-done");
+        p.removeEventListener("transitionend", fin);
+      };
+      if (reduceMotion) return fin();
+      p.addEventListener("transitionend", fin);
+      setTimeout(() => fin(), 2000);
+    });
     if (reduceMotion) return done();
     el.addEventListener("transitionend", done);
     // 백그라운드 탭처럼 transitionend 가 오지 않는 경우를 위한 안전장치
