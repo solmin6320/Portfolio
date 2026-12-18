@@ -35,7 +35,7 @@
   /* ---------- 공용 버튼 ---------- */
   function linkButton(link, variant = "ghost") {
     if (link.kind === "pending" || !link.url) {
-      return `<span class="btn btn--disabled" aria-disabled="true">${svg(ICONS.clock)}${esc(link.label)}</span>`;
+      return `<span class="btn btn--disabled">${svg(ICONS.clock)}${esc(link.label)}</span>`;
     }
     const icon = link.kind === "github" ? svg(ICONS.github) : svg(ICONS.external);
     const cls = link.kind === "live" ? "btn btn--primary" : `btn btn--${variant}`;
@@ -49,7 +49,7 @@
       <p class="hero__hello hero-in" style="--i:0">안녕하세요, 저는</p>
       <h1 class="hero__name hero-in" style="--i:1">${esc(p.name)}<span class="accent">.</span></h1>
       <p class="hero__role hero-in" style="--i:2">
-        <span class="hero__role-text" id="typed" aria-label="${esc(p.role)}"></span><span class="caret" aria-hidden="true"></span>
+        <span class="sr-only">${esc(p.role)}</span><span class="hero__role-text" id="typed" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span>
       </p>
       <p class="hero__tagline hero-in" style="--i:3">${esc(p.tagline)}</p>
       <div class="hero__cta hero-in" style="--i:4">
@@ -74,15 +74,16 @@
       `}`,
     ];
     $("#heroVisual").innerHTML = `
-      <div class="code-window hero-in" style="--i:2">
+      <figure class="code-window hero-in" style="--i:2; margin:0">
+        <figcaption class="sr-only">Developer 클래스로 표현한 자기소개 코드</figcaption>
         <div class="code-window__bar">
           <span class="dot dot--r"></span><span class="dot dot--y"></span><span class="dot dot--g"></span>
           <span class="code-window__file">Developer.java</span>
         </div>
-        <pre class="code-window__body" aria-label="Developer 클래스로 표현한 자기소개 코드"><code>${lines
+        <pre class="code-window__body"><code>${lines
           .map((l, i) => `<span class="code-line" style="--l:${i}"><span class="ln">${i + 1}</span>${l || " "}</span>`)
           .join("")}</code></pre>
-      </div>
+      </figure>
       <div class="float-chip float-chip--1 hero-in" style="--i:5"><img src="${data.skills[0].items[0].icon}" alt="" />Java</div>
       <div class="float-chip float-chip--2 hero-in" style="--i:6"><img src="${data.skills[1].items[0].icon}" alt="" />Spring Boot</div>
       <div class="float-chip float-chip--3 hero-in" style="--i:7"><img src="${data.skills[3].items[0].icon}" alt="" />Docker</div>`;
@@ -364,8 +365,8 @@
         const show = key === "all" || card.dataset.kind === key;
         card.classList.toggle("is-hidden", !show);
         if (show) {
-          card.classList.remove("is-visible");
-          requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("is-visible")));
+          card.classList.remove("is-visible", "reveal-done");
+          requestAnimationFrame(() => requestAnimationFrame(() => reveal(card)));
         }
       });
     });
@@ -381,7 +382,7 @@
             <h3>${esc(c.name)}</h3>
             <p>${esc(c.issuer)}</p>
           </div>
-          <span class="cert__grade" aria-label="${esc(c.grade)}등급"><b>${esc(c.grade)}</b>등급</span>
+          <span class="cert__grade"><b>${esc(c.grade)}</b>등급</span>
         </article>`
       )
       .join("");
@@ -414,10 +415,25 @@
   }
 
   /* ---------- 애니메이션 · 상호작용 ---------- */
+  // 보이게 하고, 등장 전환이 끝나면 reveal-done 을 붙여 호버 전환을 원래대로 돌린다
+  function reveal(el) {
+    if (el.classList.contains("is-visible")) return;
+    el.classList.add("is-visible");
+    const done = (e) => {
+      if (e && (e.target !== el || e.propertyName !== "transform")) return;
+      el.classList.add("reveal-done");
+      el.removeEventListener("transitionend", done);
+    };
+    if (reduceMotion) return done();
+    el.addEventListener("transitionend", done);
+    // 백그라운드 탭처럼 transitionend 가 오지 않는 경우를 위한 안전장치
+    setTimeout(() => el.classList.contains("is-visible") && done(), 1600);
+  }
+
   function setupReveal() {
     const targets = $$(".reveal, .reveal-left, .reveal-right, .reveal-up, .reveal-scale, .project__cover");
     if (reduceMotion || !("IntersectionObserver" in window)) {
-      targets.forEach((el) => el.classList.add("is-visible"));
+      targets.forEach(reveal);
       $$("[data-count]").forEach((el) => (el.textContent = el.dataset.count));
       return;
     }
@@ -425,7 +441,7 @@
       (entries) => {
         entries.forEach((en) => {
           if (!en.isIntersecting) return;
-          en.target.classList.add("is-visible");
+          reveal(en.target);
           $$("[data-count]", en.target).forEach(countUp);
           if (en.target.matches("[data-count]")) countUp(en.target);
           io.unobserve(en.target);
@@ -441,7 +457,7 @@
       pending = pending.filter((el) => {
         if (el.classList.contains("is-visible")) return false;
         if (el.getBoundingClientRect().top < window.innerHeight) {
-          el.classList.add("is-visible");
+          reveal(el);
           $$("[data-count]", el).forEach(countUp);
           io.unobserve(el);
           return false;
@@ -528,17 +544,31 @@
   function setupMenu() {
     const btn = $("#menuToggle");
     const backdrop = $("#navBackdrop");
-    const setOpen = (open) => {
+    const links = $$(".nav__link");
+    const isOpen = () => document.body.classList.contains("nav-open");
+    const setOpen = (open, restoreFocus = true) => {
+      const wasOpen = isOpen();
       document.body.classList.toggle("nav-open", open);
       btn.setAttribute("aria-expanded", open);
       btn.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
       backdrop.hidden = !open;
+      if (open) setTimeout(() => links[0].focus(), 60);
+      else if (wasOpen && restoreFocus) btn.focus();
     };
+    // 열린 메뉴에서는 Tab 이 메뉴 링크와 닫기 버튼 사이에서만 돈다
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab" || !isOpen()) return;
+      const order = [...links, btn];
+      const i = order.indexOf(document.activeElement);
+      e.preventDefault();
+      const next = i === -1 ? 0 : (i + (e.shiftKey ? -1 : 1) + order.length) % order.length;
+      order[next].focus();
+    });
     btn.addEventListener("click", () => setOpen(!document.body.classList.contains("nav-open")));
     backdrop.addEventListener("click", () => setOpen(false));
-    $$(".nav__link").forEach((a) => a.addEventListener("click", () => setOpen(false)));
-    document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
-    window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => e.matches && setOpen(false));
+    links.forEach((a) => a.addEventListener("click", () => setOpen(false, false)));
+    document.addEventListener("keydown", (e) => e.key === "Escape" && isOpen() && setOpen(false));
+    window.matchMedia("(min-width: 861px)").addEventListener("change", (e) => e.matches && setOpen(false, false));
   }
 
 
