@@ -39,7 +39,7 @@ window.PORTFOLIO = {
     {
       icon: "rocket",
       title: "배포까지 책임지는 개발",
-      desc: "Docker와 GitHub Actions로 빌드·테스트를 자동화하고, 만든 서비스를 직접 배포해 운영합니다.",
+      desc: "GitHub Actions로 빌드·테스트를 자동화하고, 서비스를 Docker 이미지로 만들어 클라우드에 직접 배포해 운영합니다.",
     },
   ],
 
