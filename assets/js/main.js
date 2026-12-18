@@ -650,15 +650,13 @@
   }
 
   function setupScrollSpy() {
-    const links = $$(".nav__link");
-    const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+    // 상단 메뉴와 오른쪽 목차를 함께 표시한다
+    const links = $$(".nav__link, .toc__link");
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((en) => {
           if (!en.isIntersecting) return;
-          links.forEach((a) => a.classList.remove("is-active"));
-          const a = map.get(en.target.id);
-          if (a) a.classList.add("is-active");
+          links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${en.target.id}`));
         });
       },
       { rootMargin: "-45% 0px -50% 0px" }

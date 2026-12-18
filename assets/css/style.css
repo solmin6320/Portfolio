@@ -421,6 +421,91 @@ body::before {
   gap: 8px;
 }
 
+/* =========================================================
+   오른쪽 목차 (넓은 화면) — 짧은 줄이 따라오다가, 마우스를 올리면 섹션 이름이 펼쳐진다
+   ========================================================= */
+.toc {
+  display: none;
+  position: fixed;
+  top: 50%;
+  right: 8px;
+  z-index: 90;
+  transform: translateY(-50%);
+}
+.toc__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 8px;
+  list-style: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.toc__link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 26px;
+  padding: 2px 4px 2px 10px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-3);
+  transition: color 0.2s, background-color 0.2s;
+}
+.toc__bar {
+  flex: none;
+  width: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.7;
+  transition: width 0.25s var(--ease), opacity 0.2s;
+}
+.toc__label {
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.18s, transform 0.18s var(--ease);
+}
+.toc__link.is-active {
+  color: var(--accent);
+}
+.toc__link.is-active .toc__bar {
+  width: 16px;
+  opacity: 1;
+}
+.toc:hover .toc__list,
+.toc:focus-within .toc__list {
+  background: var(--bg-2);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
+.toc:hover .toc__label,
+.toc:focus-within .toc__label {
+  opacity: 1;
+  transform: none;
+}
+.toc__link:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+.toc__link.is-active:hover {
+  color: var(--accent);
+}
+/* 본문 오른쪽 여백이 목차 줄을 담을 만큼 넓을 때만 쓴다 (1024~1279px은 상단 메뉴) */
+@media (min-width: 1280px) {
+  .toc {
+    display: block;
+  }
+  .nav {
+    display: none;
+  }
+}
+
 .menu-toggle {
   display: none;
   gap: 4px;
@@ -1808,7 +1893,8 @@ body::before {
   }
 }
 
-@media (max-width: 860px) {
+/* 1024px보다 좁으면 햄버거 메뉴를 쓴다 */
+@media (max-width: 1023px) {
   .menu-toggle {
     display: grid;
   }
@@ -1864,6 +1950,9 @@ body::before {
     position: relative;
     z-index: 120;
   }
+}
+
+@media (max-width: 860px) {
   .skills-grid {
     grid-template-columns: 1fr;
   }
