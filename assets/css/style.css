@@ -909,10 +909,14 @@ body::before {
   font-weight: 700;
   white-space: nowrap;
 }
+.chip__glyph--icon {
+  background: none;
+}
 .chip__glyph--icon svg {
-  width: 19px;
-  height: 19px;
-  stroke-width: 2.2;
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: none;
 }
 .skills__legend {
   margin: -12px 0 20px;

@@ -85,6 +85,7 @@ window.PORTFOLIO = {
         { name: "MariaDB", icon: `${ICON}/mariadb/mariadb-original.svg`, main: true },
         { name: "Oracle DB", icon: `${ICON}/oracle/oracle-original.svg` },
         { name: "PostgreSQL", icon: `${ICON}/postgresql/postgresql-original.svg` },
+        { name: "Neon", icon: "assets/icons/neon.svg" },
         { name: "Redis", icon: `${ICON}/redis/redis-original.svg` },
         { name: "MongoDB", icon: `${ICON}/mongodb/mongodb-original.svg` },
         { name: "Flyway", icon: `${ICON}/flyway/flyway-original.svg` },
