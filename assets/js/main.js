@@ -129,6 +129,19 @@
                 <span class="approach__icon">${svg(ICONS[a.icon])}</span>
                 <h4>${esc(a.title)}</h4>
                 <p>${esc(a.desc)}</p>
+                ${
+                  a.cycle
+                    ? `<ol class="cycle" aria-label="개발 사이클">${a.cycle
+                        .map((c) =>
+                          typeof c === "string"
+                            ? `<li>${esc(c)}</li>`
+                            : `<li class="cycle__loop"><span class="cycle__label">↻ ${esc(c.label)}</span><ol>${c.loop
+                                .map((x) => `<li>${esc(x)}</li>`)
+                                .join("")}</ol></li>`
+                        )
+                        .join("")}</ol>`
+                    : ""
+                }
               </article>`
             )
             .join("")}
