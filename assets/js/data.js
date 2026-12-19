@@ -19,6 +19,11 @@ window.PORTFOLIO = {
     githubId: "solmin6320",
   },
 
+  // 경력 — 프로필 README 의 Major Work Experience 와 같은 내용
+  experience: [
+    { role: "Software Developer", company: "eco", url: "http://www.eco.co.kr/", period: "2027.03 ~ 현재" },
+  ],
+
   // 개발 방향 — 각 항목의 근거는 실제 저장소(README·워크플로)에 있습니다.
   approach: [
     {
@@ -148,7 +153,7 @@ window.PORTFOLIO = {
       title: "잔디로그",
       subtitle: "GLog",
       badges: [
-        { text: "팀 프로젝트", type: "team" },
+        { text: "팀(팀장)", type: "team" },
         { text: "백엔드", type: "role" },
       ],
       summary:
@@ -171,7 +176,7 @@ window.PORTFOLIO = {
       title: "STARFLOW",
       subtitle: "Tmax IT 희망학교",
       badges: [
-        { text: "팀 프로젝트", type: "team" },
+        { text: "팀(팀장)", type: "team" },
         { text: "풀스택", type: "role" },
       ],
       summary:
@@ -194,8 +199,7 @@ window.PORTFOLIO = {
       title: "카페 '오후 세 시'",
       subtitle: "cafe-3pm",
       badges: [
-        { text: "팀 프로젝트", type: "team" },
-        { text: "팀장 · 개발", type: "role" },
+        { text: "팀(팀장)", type: "team" },
         { text: "진행 중", type: "progress" },
       ],
       summary:
