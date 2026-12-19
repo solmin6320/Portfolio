@@ -46,9 +46,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 12px);
-  /* 스크롤 한 번에 다음 섹션·프로젝트로 넘어간다. 화면보다 긴 섹션 안에서는 평소처럼 스크롤된다
-     (맞춤 지점은 main.js setupSnap) */
-  scroll-snap-type: y mandatory;
+  /* 스크롤 한 번에 다음 섹션·프로젝트로 넘어가는 동작은 main.js setupPaging 이 휠·터치·키보드 모두 맡는다.
+     CSS scroll-snap(mandatory)은 레이아웃이 바뀔 때(프로젝트 필터, 모바일 주소창) 엉뚱한 곳으로 다시 맞춰져서 쓰지 않는다 */
   -webkit-text-size-adjust: 100%;
 }
 body {
@@ -1497,6 +1496,26 @@ body::before {
   font-size: 1.5rem;
   color: var(--accent-2);
   background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+}
+/* 글자 타일: 프로그램별 색 */
+.cert__icon--sheet,
+.cert__icon--slide,
+.cert__icon--doc {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  border-radius: 12px;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+}
+.cert__icon--sheet {
+  background: #1f7a4d;
+}
+.cert__icon--slide {
+  background: #c4502a;
+}
+.cert__icon--doc {
+  background: #2f6bd1;
 }
 .cert__info {
   flex: 1;
