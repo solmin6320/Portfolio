@@ -382,11 +382,17 @@
   }
 
   /* ---------- 04. 자격증 ---------- */
+  // 선 아이콘 대신 각 프로그램을 떠올리게 하는 글자 타일로 보여 준다
+  const CERT_MARK = { sheet: "X", slide: "P", doc: "한" };
   function renderCerts() {
     $("#certBody").innerHTML = data.certificates
       .map(
         (c, i) => `<article class="card cert reveal-up" style="--d:${i * 0.12}s">
-          <span class="cert__icon">${svg(ICONS[c.icon] || ICONS.award)}</span>
+          ${
+            CERT_MARK[c.icon]
+              ? `<span class="cert__icon cert__icon--${c.icon}" aria-hidden="true">${CERT_MARK[c.icon]}</span>`
+              : `<span class="cert__icon">${svg(ICONS[c.icon] || ICONS.award)}</span>`
+          }
           <div class="cert__info">
             <h3>${esc(c.name)}(${esc(c.grade)})</h3>
             <p>${esc(c.issuer)}</p>
@@ -564,12 +570,12 @@
       if (e.target.closest(".filter-btn")) setTimeout(apply, 50);
     });
     if (document.fonts) document.fonts.ready.then(apply);
-    setupWheelPaging(header);
+    setupPaging(header);
   }
 
-  /* 마우스 휠·트랙패드: 브라우저 기본 맞춤은 너무 빨라서, 다음 맞춤 지점까지 직접 천천히 이동시킨다.
-     터치와 키보드는 CSS scroll-snap이 그대로 처리한다. */
-  function setupWheelPaging(header) {
+  /* 휠·트랙패드·터치·키보드 모두 같은 방식으로, 한 번 움직이면 다음 맞춤 지점까지 직접 천천히 이동시킨다.
+     (휴대폰·태블릿도 PC와 똑같이 동작한다) */
+  function setupPaging(header) {
     if (reduceMotion) return;
     const html = document.documentElement;
     const DURATION = 700;
@@ -617,36 +623,85 @@
       busy = true;
       const from = window.scrollY;
       const start = performance.now();
-      html.style.scrollSnapType = "none"; // 이동 중에는 CSS 맞춤이 끼어들지 않게 잠시 끈다
       const step = (now) => {
         const t = Math.min(1, (now - start) / DURATION);
         window.scrollTo({ top: from + (to - from) * ease(t), behavior: "instant" });
         if (t < 1) requestAnimationFrame(step);
-        else {
-          html.style.scrollSnapType = "";
-          busy = false;
-        }
+        else busy = false;
       };
       requestAnimationFrame(step);
     };
+    // dir: 1 이면 다음, -1 이면 이전 맞춤 지점으로
+    const move = (dir) => {
+      if (busy) return;
+      const y = window.scrollY;
+      const list = stops();
+      const next = dir > 0 ? list.find((v) => v > y + 8) : [...list].reverse().find((v) => v < y - 8);
+      if (next !== undefined) go(next);
+    };
+    const menuOpen = () => document.body.classList.contains("nav-open");
 
     window.addEventListener(
       "wheel",
       (e) => {
-        if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || document.body.classList.contains("nav-open")) return;
+        if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || menuOpen()) return;
         e.preventDefault();
         const now = performance.now();
         // 트랙패드 관성처럼 이어지는 휠 입력은 한 번의 이동으로 본다
         const continuous = now - lastWheel < 200;
         lastWheel = now;
         if (busy || continuous || Math.abs(e.deltaY) < 2) return;
-        const y = window.scrollY;
-        const list = stops();
-        const next = e.deltaY > 0 ? list.find((v) => v > y + 8) : [...list].reverse().find((v) => v < y - 8);
-        if (next !== undefined) go(next);
+        move(e.deltaY > 0 ? 1 : -1);
       },
       { passive: false }
     );
+
+    /* 터치(휴대폰·태블릿): 기본 스크롤을 막고, 손가락을 뗄 때 쓸어 올린 방향으로 한 칸 이동한다.
+       가로로 미는 동작과 두 손가락 확대는 그대로 둔다 */
+    let touch = null;
+    window.addEventListener(
+      "touchstart",
+      (e) => {
+        touch = e.touches.length === 1 && !menuOpen() ? { x: e.touches[0].clientX, y: e.touches[0].clientY, axis: null } : null;
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!touch || e.touches.length !== 1) {
+          touch = null;
+          return;
+        }
+        const dx = e.touches[0].clientX - touch.x;
+        const dy = e.touches[0].clientY - touch.y;
+        if (!touch.axis) touch.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (touch.axis === "y" && e.cancelable) e.preventDefault();
+      },
+      { passive: false }
+    );
+    window.addEventListener("touchend", (e) => {
+      if (!touch || touch.axis !== "y") return (touch = null);
+      const dy = touch.y - e.changedTouches[0].clientY;
+      touch = null;
+      if (Math.abs(dy) >= 30) move(dy > 0 ? 1 : -1);
+    });
+    window.addEventListener("touchcancel", () => (touch = null));
+
+    // 키보드: 방향키·Page Up/Down·스페이스도 한 칸씩 이동한다 (입력칸과 버튼 위의 스페이스는 그대로 둔다)
+    window.addEventListener("keydown", (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || menuOpen()) return;
+      const t = e.target;
+      if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      const onControl = /^(BUTTON|A|SUMMARY)$/.test(t.tagName);
+      let dir = 0;
+      if (e.key === "ArrowDown" || e.key === "PageDown") dir = 1;
+      else if (e.key === "ArrowUp" || e.key === "PageUp") dir = -1;
+      else if (e.key === " " && !onControl) dir = e.shiftKey ? -1 : 1;
+      if (!dir) return;
+      e.preventDefault();
+      move(dir);
+    });
   }
 
   function setupScrollSpy() {
