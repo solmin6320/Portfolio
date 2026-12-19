@@ -157,7 +157,7 @@ window.PORTFOLIO = {
         { text: "백엔드", type: "role" },
       ],
       summary:
-        "GitHub 잔디와 기록글로 매주 개발 습관을 인증하는 팀 스터디 서비스입니다.",
+        "GitHub 잔디와 기록글로 매주 개발 습관을 인증하는 팀 협업 서비스입니다.",
       features: [
         "GitHub OAuth 로그인과 JWT 발급, 웹·앱 딥링크 지원",
         "매주 월요일 지난주 활동을 자동 판정하고 경고·벌칙을 관리",
