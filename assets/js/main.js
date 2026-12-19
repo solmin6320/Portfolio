@@ -545,10 +545,72 @@
       const avail = window.innerHeight - offset;
       const h = end - start;
       const gap = h <= avail ? (avail - h) / 2 : 0;
-      window.scrollTo({ top: Math.max(0, start - offset - gap), behavior: reduceMotion ? "auto" : "smooth" });
+      // 연락하기처럼 푸터까지 한 화면에 보여 주는 섹션은 페이지 맨 아래로 간다
+      const top =
+        sec.dataset.snap === "end" ? document.documentElement.scrollHeight - window.innerHeight : start - offset - gap;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
       history.replaceState(null, "", `#${id}`);
       sec.setAttribute("tabindex", "-1");
       sec.focus({ preventScroll: true });
+    });
+  }
+
+  /* 화면 맞춤: 섹션·프로젝트로 이동했을 때 내용이 한 화면에 다 보이도록, 넘치는 부분만 화면 높이에 맞게 줄인다.
+     (휴대폰은 style.css 에서 먼저 촘촘하게 배치하고, 그래도 남는 만큼만 줄인다)
+     섹션은 위아래 여백은 그대로 두고 안쪽 내용(제목·본문)만 줄인다 */
+  const FIT_MIN = 0.55; // 이보다 작게는 줄이지 않는다 (글자를 읽을 수 없게 되므로)
+  // 연락하기 내용의 시작부터 페이지 맨 아래(푸터 끝)까지의 높이
+  const contactSpan = (sec) =>
+    document.documentElement.scrollHeight -
+    (sec.getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(sec).paddingTop));
+  function fitToScreen(avail) {
+    $$("[data-fit]").forEach((el) => {
+      el.style.zoom = "";
+      el.removeAttribute("data-fit");
+    });
+    const inner = (sec) => {
+      const cs = getComputedStyle(sec);
+      return sec.offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    };
+    // 줄이면 가로 폭이 넓어져 줄바꿈도 달라지므로, 화면에 맞는 가장 큰 배율을 이분 탐색으로 찾는다
+    // 화면에 맞으면 true. min 배율로도 넘치면 false (그때 min 배율이 남아 있다)
+    const shrink = (measure, targets, min = FIT_MIN) => {
+      if (measure() <= avail) return true;
+      const set = (z) =>
+        targets.forEach((el) => {
+          el.style.zoom = z;
+          el.dataset.fit = "";
+        });
+      let lo = min;
+      let hi = 1;
+      set(lo);
+      if (measure() > avail) return false; // 가장 작게 줄여도 넘치면 그대로 두고, 안쪽을 한 화면씩 넘겨 본다
+      for (let i = 0; i < 7; i++) {
+        const mid = (lo + hi) / 2;
+        set(mid);
+        if (measure() <= avail) lo = mid;
+        else hi = mid;
+      }
+      set(Math.floor(lo * 1000) / 1000);
+      return true;
+    };
+    $$(".section").forEach((sec) => {
+      if ($(".project", sec)) return; // 프로젝트 섹션은 카드마다 따로 맞춘다
+      // 마지막 섹션(연락하기)은 아래 푸터까지 한 화면에 같이 보이게 맞춘다
+      if (sec.id === "contact") return shrink(() => contactSpan(sec), [...sec.children]);
+      shrink(() => inner(sec), [...sec.children]);
+    });
+    // 줄인 요소 자신의 크기는 화면에 보이는 크기(getBoundingClientRect)로 잰다
+    const projSec = $("#projects");
+    $$(".project:not(.is-hidden)").forEach((pr, i) => {
+      // 첫 프로젝트는 조금(85%까지)만 줄여서 '프로젝트' 제목·필터와 한 화면에 같이 들어가면 그렇게 맞춘다
+      // (제목에서 멈춘 뒤 첫 카드까지 조금만 움직이는 일을 없앤다)
+      if (i === 0 && projSec) {
+        const headTop = () => projSec.getBoundingClientRect().top + parseFloat(getComputedStyle(projSec).paddingTop);
+        if (shrink(() => pr.getBoundingClientRect().bottom - headTop(), [pr], 0.85)) return;
+        pr.style.zoom = "";
+      }
+      shrink(() => pr.getBoundingClientRect().height, [pr]);
     });
   }
 
@@ -557,6 +619,7 @@
     const header = $("#header");
     const apply = () => {
       const avail = window.innerHeight - header.offsetHeight - 12;
+      fitToScreen(avail);
       $$("[data-snap]").forEach((el) => el.removeAttribute("data-snap"));
       $$(".section").forEach((sec) => {
         const cs = getComputedStyle(sec);
@@ -568,13 +631,15 @@
         }
         // 긴 섹션은 섹션 전체를 맞춤 영역으로 둬서 그 안에서는 자유롭게 스크롤되고, 제목이 헤더 바로 아래에 온다.
         // 맞춤 영역은 위아래 여백을 뺀 내용 부분으로 줄인다 (여백 때문에 한 번 더 스크롤해야 하는 일을 막는다)
-        sec.dataset.snap = h > avail ? "start" : "center";
+        // 연락하기는 푸터까지 한 화면에 들어가면 페이지 맨 아래에서 멈춘다("end")
+        if (sec.id === "contact" && contactSpan(sec) <= avail) sec.dataset.snap = "end";
+        else sec.dataset.snap = h > avail ? "start" : "center";
         sec.style.scrollMarginTop = `-${cs.paddingTop}`;
         sec.style.scrollMarginBottom = `-${cs.paddingBottom}`;
       });
       const projects = $$(".project:not(.is-hidden)");
       projects.forEach((pr) => {
-        pr.dataset.snap = pr.offsetHeight <= avail ? "center" : "start";
+        pr.dataset.snap = pr.getBoundingClientRect().height <= avail ? "center" : "start";
       });
       // 프로젝트 제목에서 멈췄을 때 첫 프로젝트가 이미 다 보이면, 첫 프로젝트 맞춤은 빼서 조금씩 두 번 멈추지 않게 한다
       const title = $("#projects .section__title");
@@ -628,6 +693,7 @@
         // 섹션 제목은 등장 효과로 조금 내려가 있을 수 있어 섹션 내용의 시작을 쓴다
         const target = el.classList.contains("section__title") ? el.closest(".section") : el;
         const [top, bottom] = box(target);
+        if (el.dataset.snap === "end") return; // 페이지 맨 아래(max)에서 멈춘다
         if (el.dataset.snap === "center") {
           ys.push((top + bottom) / 2 - offset - avail / 2);
           return;
@@ -644,7 +710,7 @@
     };
 
     let busy = false;
-    let lastWheel = 0;
+    let pending = 0; // 이동 중에 들어온 새 동작(휠·터치)은 버리지 않고, 이동이 끝나면 이어서 한 칸 더 간다
     const go = (to) => {
       busy = true;
       const from = window.scrollY;
@@ -653,13 +719,21 @@
         const t = Math.min(1, (now - start) / DURATION);
         window.scrollTo({ top: from + (to - from) * ease(t), behavior: "instant" });
         if (t < 1) requestAnimationFrame(step);
-        else busy = false;
+        else {
+          busy = false;
+          const d = pending;
+          pending = 0;
+          if (d) move(d);
+        }
       };
       requestAnimationFrame(step);
     };
-    // dir: 1 이면 다음, -1 이면 이전 맞춤 지점으로
-    const move = (dir) => {
-      if (busy) return;
+    // dir: 1 이면 다음, -1 이면 이전 맞춤 지점으로. queue 가 참이면 이동 중일 때 예약해 둔다
+    const move = (dir, queue = false) => {
+      if (busy) {
+        if (queue) pending = dir;
+        return;
+      }
       const y = window.scrollY;
       const list = stops();
       const next = dir > 0 ? list.find((v) => v > y + 8) : [...list].reverse().find((v) => v < y - 8);
@@ -667,17 +741,49 @@
     };
     const menuOpen = () => document.body.classList.contains("nav-open");
 
+    /* 휠·트랙패드: 이어지는 입력은 한 번의 동작으로 보되, 새로 쓸어 넘긴 것은 알아챈다.
+       Mac 트랙패드는 손을 뗀 뒤에도 1~2초 넘게 점점 작아지는 관성 입력이 이어져서,
+       "입력 사이가 200ms 넘게 비어야 새 동작"으로만 보면 그사이에 다시 쓸어도 무시되었다.
+       그래서 관성으로 줄어들던 입력이 다시 크게 커지거나 방향이 바뀌면 새 동작으로 본다.
+       손가락이 닿아 있는 동안의 입력은 값이 크게 들쭉날쭉해서(예: 22 → 9 → 31) 하나씩 비교하면
+       한 번 쓸었는데 두 번 넘어가므로, 최근 200ms 입력의 합으로 평활해서 비교한다 */
+    const WINDOW = 200;
+    let lastWheel = 0;
+    let lastDir = 0;
+    let armed = false; // 새 동작이 시작되어 아직 이동을 일으키지 않은 상태
+    let firedAt = 0;
+    let recent = []; // 최근 WINDOW ms 동안의 [시각, 크기]
+    let peak = 0; // 이동을 일으킨 뒤 평활값이 가장 컸을 때
+    let trough = 0; // 그 뒤로 평활값이 가장 작아졌을 때
     window.addEventListener(
       "wheel",
       (e) => {
         if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || menuOpen()) return;
         e.preventDefault();
         const now = performance.now();
-        // 트랙패드 관성처럼 이어지는 휠 입력은 한 번의 이동으로 본다
-        const continuous = now - lastWheel < 200;
+        const abs = Math.abs(e.deltaY);
+        const dir = e.deltaY > 0 ? 1 : -1;
+        const gap = now - lastWheel;
         lastWheel = now;
-        if (busy || continuous || Math.abs(e.deltaY) < 2) return;
-        move(e.deltaY > 0 ? 1 : -1);
+        if (gap > 200) recent = [];
+        recent.push([now, abs]);
+        while (now - recent[0][0] > WINDOW) recent.shift();
+        const level = recent.reduce((s, r) => s + r[1], 0);
+        // 방향 바뀜은 아주 작은 흔들림(1~3px)은 빼고 본다
+        let fresh = gap > 200 || (dir !== lastDir && abs >= 4);
+        if (abs >= 4) lastDir = dir;
+        // 손가락 구간이 끝나 관성만 남았을 때(이동 후 600ms 뒤), 평활값이 가장 컸던 때의 45% 아래로
+        // 줄었다가 다시 1.6배 넘게 커지면 새로 쓸어 넘긴 것이다
+        if (!fresh && now - firedAt > 600 && trough <= peak * 0.45 && level >= trough * 1.6 + 20) fresh = true;
+        if (level >= peak) peak = trough = level;
+        else trough = Math.min(trough, level);
+        if (fresh) armed = true;
+        if (!armed || abs < 2) return;
+        armed = false;
+        firedAt = now;
+        lastDir = dir; // 첫 입력이 작아도(1~3px) 방향을 기록해, 바로 다음 입력이 '방향 바뀜'으로 또 넘어가지 않게 한다
+        peak = trough = level;
+        move(dir, true);
       },
       { passive: false }
     );
@@ -710,7 +816,8 @@
       if (!touch || touch.axis !== "y") return (touch = null);
       const dy = touch.y - e.changedTouches[0].clientY;
       touch = null;
-      if (Math.abs(dy) >= 30) move(dy > 0 ? 1 : -1);
+      // 이동하는 도중에 다시 쓸어도 버리지 않고 이어서 한 칸 더 간다
+      if (Math.abs(dy) >= 30) move(dy > 0 ? 1 : -1, true);
     });
     window.addEventListener("touchcancel", () => (touch = null));
 
