@@ -59,7 +59,7 @@ body {
   background: var(--bg);
   word-break: keep-all;
   overflow-wrap: break-word;
-  transition: background-color 0.35s ease, color 0.35s ease;
+  transition: background-color 0.65s ease, color 0.65s ease;
   -webkit-font-smoothing: antialiased;
 }
 body.nav-open {
@@ -203,8 +203,8 @@ body::before {
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-  transition: transform 0.25s var(--ease), background-color 0.25s, border-color 0.25s, color 0.25s,
-    box-shadow 0.25s;
+  transition: transform 0.55s var(--ease), background-color 0.55s, border-color 0.55s, color 0.55s,
+    box-shadow 0.55s;
 }
 .btn:hover {
   transform: translateY(-2px);
@@ -247,7 +247,7 @@ body::before {
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface);
-  transition: border-color 0.25s, transform 0.25s var(--ease);
+  transition: border-color 0.55s, transform 0.55s var(--ease);
 }
 .icon-btn:hover {
   border-color: var(--accent);
@@ -321,7 +321,7 @@ body::before {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  transition: border-color 0.3s, transform 0.35s var(--ease), box-shadow 0.35s, background-color 0.35s;
+  transition: border-color 0.6s, transform 0.65s var(--ease), box-shadow 0.65s, background-color 0.65s;
 }
 .card:hover {
   border-color: var(--border-strong);
@@ -336,7 +336,7 @@ body::before {
   inset: 0 0 auto 0;
   z-index: 100;
   height: var(--header-h);
-  transition: transform 0.4s var(--ease), background-color 0.3s, border-color 0.3s;
+  transition: transform 0.7s var(--ease), background-color 0.6s, border-color 0.6s;
   border-bottom: 1px solid transparent;
 }
 /* 흐림 배경은 가상 요소에 둔다. 헤더 자체에 backdrop-filter를 주면
@@ -350,7 +350,7 @@ body::before {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: opacity 0.6s;
 }
 .header.is-scrolled::before {
   opacity: 1;
@@ -393,7 +393,7 @@ body::before {
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--text-2);
-  transition: color 0.25s;
+  transition: color 0.55s;
 }
 .nav__link::after {
   content: "";
@@ -406,7 +406,7 @@ body::before {
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.35s var(--ease);
+  transition: transform 0.65s var(--ease);
 }
 .nav__link:hover,
 .nav__link.is-active {
@@ -440,7 +440,7 @@ body::before {
   list-style: none;
   border: 1px solid transparent;
   border-radius: 12px;
-  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  transition: background-color 0.5s, border-color 0.5s, box-shadow 0.5s;
 }
 .toc__link {
   display: flex;
@@ -453,7 +453,7 @@ body::before {
   font-size: 0.88rem;
   font-weight: 500;
   color: var(--text-3);
-  transition: color 0.2s, background-color 0.2s;
+  transition: color 0.5s, background-color 0.5s;
 }
 .toc__bar {
   flex: none;
@@ -462,13 +462,13 @@ body::before {
   border-radius: 2px;
   background: currentColor;
   opacity: 0.7;
-  transition: width 0.25s var(--ease), opacity 0.2s;
+  transition: width 0.55s var(--ease), opacity 0.5s;
 }
 .toc__label {
   white-space: nowrap;
   opacity: 0;
   transform: translateX(6px);
-  transition: opacity 0.18s, transform 0.18s var(--ease);
+  transition: opacity 0.48s, transform 0.48s var(--ease);
 }
 .toc__link.is-active {
   color: var(--accent);
@@ -516,7 +516,7 @@ body::before {
   height: 2px;
   border-radius: 2px;
   background: currentColor;
-  transition: transform 0.35s var(--ease), opacity 0.2s;
+  transition: transform 0.65s var(--ease), opacity 0.5s;
 }
 .nav-open .menu-toggle span:nth-child(1) {
   transform: translateY(6px) rotate(45deg);
@@ -533,7 +533,7 @@ body::before {
   z-index: 90;
   background: rgba(5, 8, 18, 0.5);
   backdrop-filter: blur(2px);
-  animation: fade-in 0.3s ease;
+  animation: fade-in 0.6s ease;
 }
 
 /* =========================================================
@@ -975,7 +975,7 @@ body::before {
   color: var(--accent);
   background: var(--accent-soft);
   font-size: 1.3rem;
-  transition: transform 0.4s var(--ease);
+  transition: transform 0.7s var(--ease);
 }
 .approach:hover .approach__icon {
   transform: rotate(-8deg) scale(1.08);
@@ -1030,7 +1030,7 @@ body::before {
   border: 1px solid var(--border);
   font-weight: 600;
   font-size: 0.95rem;
-  transition: transform 0.3s var(--ease), border-color 0.3s;
+  transition: transform 0.6s var(--ease), border-color 0.6s;
 }
 .chip--main {
   border-color: rgba(245, 196, 81, 0.45);
@@ -1104,7 +1104,7 @@ body::before {
   font-size: 0.92rem;
   font-weight: 600;
   color: var(--text-2);
-  transition: all 0.25s var(--ease);
+  transition: all 0.55s var(--ease);
 }
 .filter-btn span {
   font-family: var(--mono);
@@ -1139,7 +1139,7 @@ body::before {
   border-radius: calc(var(--radius) + 6px);
   background: var(--surface);
   border: 1px solid var(--border);
-  transition: border-color 0.3s, box-shadow 0.35s;
+  transition: border-color 0.6s, box-shadow 0.65s;
 }
 .project:hover {
   border-color: var(--border-strong);
@@ -1156,7 +1156,7 @@ body::before {
 }
 .project__cover .cv {
   transform: rotateX(var(--rx, 0)) rotateY(var(--ry, 0));
-  transition: transform 0.4s var(--ease);
+  transition: transform 0.7s var(--ease);
 }
 .project__badges {
   margin-bottom: 10px;
@@ -1240,7 +1240,7 @@ body::before {
   place-items: center;
   font-weight: 800;
   font-size: clamp(1rem, 2.2vw, 1.4rem);
-  transition: transform 0.9s var(--ease);
+  transition: transform 1.2s var(--ease);
 }
 .cv-lost__half--lost {
   background: #f5b83d;
@@ -1267,7 +1267,7 @@ body::before {
   font-size: 1.8rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   scale: 0;
-  transition: scale 0.6s var(--ease) 0.5s;
+  transition: scale 0.9s var(--ease) 0.5s;
 }
 .project__cover.is-visible .cv-lost__half {
   transform: none;
@@ -1296,7 +1296,7 @@ body::before {
   background: rgba(40, 120, 70, 0.12);
   opacity: 0;
   transform: scale(0.4);
-  transition: opacity 0.4s, transform 0.4s var(--ease);
+  transition: opacity 0.7s, transform 0.7s var(--ease);
   transition-delay: calc(var(--c) * 6ms);
 }
 .grass .lv1 {
@@ -1350,7 +1350,7 @@ body::before {
   min-width: 0;
   opacity: 0;
   transform: translateX(-24px);
-  transition: opacity 0.7s, transform 0.9s var(--ease);
+  transition: opacity 1s, transform 1.2s var(--ease);
 }
 .sf-copy__eyebrow {
   font-size: clamp(0.6rem, 1vw, 0.72rem);
@@ -1378,7 +1378,7 @@ body::before {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
   transform: translateY(30%);
   opacity: 0;
-  transition: transform 0.9s var(--ease) 0.15s, opacity 0.6s 0.15s;
+  transition: transform 1.2s var(--ease) 0.15s, opacity 0.9s 0.15s;
 }
 .phone__label {
   font-size: clamp(0.5rem, 0.9vw, 0.62rem);
@@ -1451,7 +1451,7 @@ body::before {
 }
 .cafe-beam {
   opacity: 0;
-  transition: opacity 1.2s ease 0.3s;
+  transition: opacity 1.5s ease 0.3s;
 }
 .project__cover.is-visible .cafe-beam {
   opacity: 1;
@@ -1486,7 +1486,7 @@ body::before {
   transform-origin: 50% 100%;
   opacity: 0;
   transform: translateY(14px) scale(0.85);
-  transition: opacity 0.6s ease 0.4s, transform 0.8s var(--ease) 0.4s;
+  transition: opacity 0.9s ease 0.4s, transform 1.1s var(--ease) 0.4s;
 }
 .project__cover.is-visible .cat {
   opacity: 1;
@@ -1665,7 +1665,7 @@ body::before {
   opacity: 0;
   transform: translateY(20px);
   pointer-events: none;
-  transition: opacity 0.3s, transform 0.4s var(--ease);
+  transition: opacity 0.6s, transform 0.7s var(--ease);
 }
 .to-top svg {
   width: 20px;
@@ -1698,7 +1698,7 @@ body::before {
   opacity: 0;
   translate: -50% 20px;
   pointer-events: none;
-  transition: opacity 0.3s, translate 0.4s var(--ease);
+  transition: opacity 0.6s, translate 0.7s var(--ease);
 }
 .toast.is-show {
   opacity: 1;
@@ -1725,7 +1725,7 @@ body::before {
 .reveal-right,
 .reveal-scale {
   opacity: 0;
-  transition: opacity 0.6s var(--ease), transform 0.7s var(--ease);
+  transition: opacity 0.9s var(--ease), transform 1s var(--ease);
   transition-delay: var(--d, 0s);
 }
 .reveal {
@@ -1753,8 +1753,8 @@ body::before {
 }
 /* 등장이 끝나면 순차 지연을 없애고 카드 본래의 호버 전환으로 돌아간다 */
 .is-visible.reveal-done {
-  transition: opacity 0.3s, transform 0.35s var(--ease), border-color 0.3s, box-shadow 0.35s,
-    background-color 0.35s;
+  transition: opacity 0.6s, transform 0.65s var(--ease), border-color 0.6s, box-shadow 0.65s,
+    background-color 0.65s;
   transition-delay: 0s;
 }
 
@@ -1762,7 +1762,7 @@ body::before {
 .pop {
   opacity: 0;
   transform: translateY(10px) scale(0.9);
-  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease), border-color 0.12s linear;
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease), border-color 0.42s linear;
   /* 순차 지연은 등장(투명도·위치)에만 걸고, 테두리 색은 처음부터 지연 없이 바뀐다 */
   transition-delay: var(--d, 0s), var(--d, 0s), 0s;
 }
@@ -1775,7 +1775,7 @@ body::before {
 }
 /* 등장이 끝난 칩은 지연 없이 바로 반응한다 (마우스를 떼도 테두리가 1~2초 남던 문제) */
 .is-visible .pop.pop-done {
-  transition: transform 0.18s ease-out, border-color 0.12s linear;
+  transition: transform 0.48s ease-out, border-color 0.42s linear;
   transition-delay: 0s;
 }
 
@@ -1982,12 +1982,12 @@ body::before {
     box-shadow: -20px 0 60px rgba(0, 0, 0, 0.3);
     transform: translateX(100%);
     visibility: hidden;
-    transition: transform 0.45s var(--ease), visibility 0s linear 0.45s;
+    transition: transform 0.75s var(--ease), visibility 0s linear 0.45s;
   }
   .nav-open .nav {
     transform: none;
     visibility: visible;
-    transition: transform 0.45s var(--ease);
+    transition: transform 0.75s var(--ease);
   }
   .nav__list {
     flex-direction: column;
@@ -1999,7 +1999,7 @@ body::before {
     font-size: 1.05rem;
     opacity: 0;
     transform: translateX(24px);
-    transition: opacity 0.4s, transform 0.5s var(--ease), color 0.25s, background-color 0.25s;
+    transition: opacity 0.7s, transform 0.8s var(--ease), color 0.55s, background-color 0.55s;
   }
   .nav-open .nav__link {
     opacity: 1;
@@ -2357,7 +2357,7 @@ html.pd-open .header {
   inset: 0;
   background: rgba(5, 8, 18, 0.74);
   opacity: 0;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.52s ease;
 }
 .pd__panel {
   position: relative;
@@ -2373,7 +2373,7 @@ html.pd-open .header {
   outline: none;
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity 0.22s ease, transform 0.3s var(--ease);
+  transition: opacity 0.52s ease, transform 0.6s var(--ease);
 }
 .pd.is-open .pd__backdrop,
 .pd.is-open .pd__panel {
@@ -2388,7 +2388,7 @@ html.pd-open .header {
   height: 56px;
   padding: 0 10px 0 28px;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s;
+  transition: border-color 0.5s;
 }
 .pd.is-scrolled .pd__bar {
   border-bottom-color: var(--border);
@@ -2403,7 +2403,7 @@ html.pd-open .header {
   font-weight: 600;
   color: var(--text-2);
   opacity: 0;
-  transition: opacity 0.2s;
+  transition: opacity 0.5s;
 }
 .pd.is-scrolled .pd__bar-title {
   opacity: 1;
@@ -2638,7 +2638,7 @@ ol.pd-list li::marker {
   border-right: 1.5px solid var(--text-3);
   border-bottom: 1.5px solid var(--text-3);
   transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.25s var(--ease);
+  transition: transform 0.55s var(--ease);
 }
 .pd-toggle[open] summary::after {
   transform: translateY(2px) rotate(-135deg);
@@ -2708,7 +2708,7 @@ ol.pd-list li::marker {
   overflow: hidden;
   background: var(--surface);
   cursor: zoom-in;
-  transition: border-color 0.2s;
+  transition: border-color 0.5s;
 }
 .pd-img:hover {
   border-color: var(--border-strong);
@@ -2729,7 +2729,7 @@ ol.pd-list li::marker {
   background: rgba(3, 5, 12, 0.92);
   cursor: zoom-out;
   opacity: 0;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.48s ease;
 }
 .pd-zoom[hidden] {
   display: none;
@@ -2776,7 +2776,7 @@ ol.pd-list li::marker {
   background: var(--surface);
   overflow: hidden;
   text-decoration: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.5s;
 }
 .pd__doc .pd-bookmark:hover {
   border-color: var(--accent);

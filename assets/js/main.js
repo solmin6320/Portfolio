@@ -643,7 +643,7 @@
       if (pushed && !fromHistory) history.back();
       pushed = false;
       if (reduceMotion) finish();
-      else timer = setTimeout(finish, 220);
+      else timer = setTimeout(finish, 600); // 닫힘 전환(최대 0.6s)이 끝난 뒤 정리
     };
 
     document.addEventListener("click", (e) => {
@@ -761,12 +761,12 @@
       };
       if (reduceMotion) return fin();
       p.addEventListener("transitionend", fin);
-      setTimeout(() => fin(), 2000);
+      setTimeout(() => fin(), 2300);
     });
     if (reduceMotion) return done();
     el.addEventListener("transitionend", done);
     // 백그라운드 탭처럼 transitionend 가 오지 않는 경우를 위한 안전장치
-    setTimeout(() => el.classList.contains("is-visible") && done(), 1600);
+    setTimeout(() => el.classList.contains("is-visible") && done(), 1900);
   }
 
   function setupReveal() {
