@@ -2357,7 +2357,7 @@ html.pd-open .header {
   inset: 0;
   background: rgba(5, 8, 18, 0.74);
   opacity: 0;
-  transition: opacity 0.52s ease;
+  transition: opacity 0.22s ease;
 }
 .pd__panel {
   position: relative;
@@ -2373,7 +2373,7 @@ html.pd-open .header {
   outline: none;
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity 0.52s ease, transform 0.6s var(--ease);
+  transition: opacity 0.22s ease, transform 0.3s var(--ease);
 }
 .pd.is-open .pd__backdrop,
 .pd.is-open .pd__panel {
@@ -2388,7 +2388,7 @@ html.pd-open .header {
   height: 56px;
   padding: 0 10px 0 28px;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.5s;
+  transition: border-color 0.2s;
 }
 .pd.is-scrolled .pd__bar {
   border-bottom-color: var(--border);
@@ -2403,7 +2403,7 @@ html.pd-open .header {
   font-weight: 600;
   color: var(--text-2);
   opacity: 0;
-  transition: opacity 0.5s;
+  transition: opacity 0.2s;
 }
 .pd.is-scrolled .pd__bar-title {
   opacity: 1;
@@ -2638,7 +2638,7 @@ ol.pd-list li::marker {
   border-right: 1.5px solid var(--text-3);
   border-bottom: 1.5px solid var(--text-3);
   transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.55s var(--ease);
+  transition: transform 0.25s var(--ease);
 }
 .pd-toggle[open] summary::after {
   transform: translateY(2px) rotate(-135deg);
@@ -2708,7 +2708,7 @@ ol.pd-list li::marker {
   overflow: hidden;
   background: var(--surface);
   cursor: zoom-in;
-  transition: border-color 0.5s;
+  transition: border-color 0.2s;
 }
 .pd-img:hover {
   border-color: var(--border-strong);
@@ -2729,7 +2729,7 @@ ol.pd-list li::marker {
   background: rgba(3, 5, 12, 0.92);
   cursor: zoom-out;
   opacity: 0;
-  transition: opacity 0.48s ease;
+  transition: opacity 0.18s ease;
 }
 .pd-zoom[hidden] {
   display: none;
@@ -2776,7 +2776,7 @@ ol.pd-list li::marker {
   background: var(--surface);
   overflow: hidden;
   text-decoration: none;
-  transition: border-color 0.5s;
+  transition: border-color 0.2s;
 }
 .pd__doc .pd-bookmark:hover {
   border-color: var(--accent);

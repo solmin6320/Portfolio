@@ -643,7 +643,7 @@
       if (pushed && !fromHistory) history.back();
       pushed = false;
       if (reduceMotion) finish();
-      else timer = setTimeout(finish, 600); // 닫힘 전환(최대 0.6s)이 끝난 뒤 정리
+      else timer = setTimeout(finish, 220);
     };
 
     document.addEventListener("click", (e) => {
