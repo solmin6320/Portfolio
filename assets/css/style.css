@@ -904,6 +904,56 @@ body::before {
   margin-right: 2px;
   color: var(--text-3);
 }
+/* 경력: 아이콘 · 직무와 회사 · 기간을 한 줄에 */
+.career-list {
+  display: grid;
+  gap: 14px;
+}
+.career {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 22px;
+}
+.career:hover {
+  transform: translateY(-4px);
+}
+.career__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 1.3rem;
+}
+.career__info {
+  flex: 1;
+  min-width: 0;
+}
+.career__info h4 {
+  font-size: 1.05rem;
+  margin-bottom: 2px;
+}
+.career__info p {
+  font-size: 0.93rem;
+  color: var(--text-2);
+}
+.career__info a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.career__info a:hover {
+  text-decoration: underline;
+}
+.career__period {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85rem;
+  color: var(--text-3);
+}
 .approach-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

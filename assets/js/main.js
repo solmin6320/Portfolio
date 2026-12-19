@@ -31,6 +31,7 @@
     doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
     award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',
     cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
   };
 
   /* ---------- 공용 버튼 ---------- */
@@ -120,6 +121,31 @@
       <div class="about__intro">
         ${p.intro.map((t, i) => `<p class="reveal" style="--d:${i * 0.1}s">${esc(t)}</p>`).join("")}
       </div>
+      ${
+        data.experience && data.experience.length
+          ? `<div>
+        <h3 class="sub-title reveal">경력</h3>
+        <div class="career-list">
+          ${data.experience
+            .map(
+              (e, i) => `<article class="card career reveal-up" style="--d:${i * 0.1}s">
+                <span class="career__icon">${svg(ICONS.briefcase)}</span>
+                <div class="career__info">
+                  <h4>${esc(e.role)}</h4>
+                  <p>${
+                    e.url
+                      ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.company)}</a>`
+                      : esc(e.company)
+                  }</p>
+                </div>
+                <span class="career__period">${esc(e.period)}</span>
+              </article>`
+            )
+            .join("")}
+        </div>
+      </div>`
+          : ""
+      }
       <div>
         <h3 class="sub-title reveal">이렇게 개발합니다</h3>
         <div class="approach-grid">
