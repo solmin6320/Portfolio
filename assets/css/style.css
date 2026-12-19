@@ -2331,3 +2331,578 @@ body::before {
     clip-path: none;
   }
 }
+
+/* =========================================================
+   프로젝트 상세 (노션 내용을 옮긴 창)
+   ========================================================= */
+html.pd-open {
+  overflow: hidden;
+}
+html.pd-open body,
+html.pd-open .header {
+  padding-right: var(--sbw, 0px);
+}
+.pd {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: grid;
+  place-items: center;
+}
+.pd[hidden] {
+  display: none;
+}
+.pd__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 18, 0.74);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.pd__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(880px, calc(100% - 48px));
+  height: calc(100% - 48px);
+  background: var(--bg-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+  outline: none;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.22s ease, transform 0.3s var(--ease);
+}
+.pd.is-open .pd__backdrop,
+.pd.is-open .pd__panel {
+  opacity: 1;
+  transform: none;
+}
+.pd__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  height: 56px;
+  padding: 0 10px 0 28px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.pd.is-scrolled .pd__bar {
+  border-bottom-color: var(--border);
+}
+.pd__bar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-2);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.pd.is-scrolled .pd__bar-title {
+  opacity: 1;
+}
+.pd__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
+}
+.pd__close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.pd__close .ico {
+  width: 20px;
+  height: 20px;
+}
+.pd__scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.pd__doc {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 4px 40px 80px;
+  font-size: 0.97rem;
+  line-height: 1.75;
+  color: var(--text-2);
+}
+.pd__doc strong {
+  color: var(--text);
+  font-weight: 650;
+}
+.pd__doc a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+.pd__doc a:hover {
+  text-decoration-color: var(--accent);
+}
+.pd__doc code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 0.86em;
+  color: var(--text);
+}
+.pd-hl--blue {
+  color: #8fb6ff;
+}
+
+/* 머리: 제목과 노션 속성 */
+.pd-kicker {
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+.pd-title {
+  margin: 0 0 28px;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.pd-props {
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+.pd-prop {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.pd-prop dt {
+  font-size: 0.84rem;
+  color: var(--text-3);
+  line-height: 1.9;
+}
+.pd-prop dd {
+  margin: 0;
+  color: var(--text);
+}
+.pd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pd-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+/* 칩 왼쪽 로고: SVG 라 작게 줄여도 깨지지 않는다 */
+.pd-chip__logo {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+/* Orca 로고는 가로로 긴 모양이라 폭만 넓혀 다른 로고와 크기를 맞춘다 */
+.pd-chip__logo[src$="orca.svg"] {
+  width: 20px;
+}
+.pd-chip__logo--line {
+  stroke-width: 2;
+  color: var(--text-2);
+}
+
+/* 본문 구역 */
+.pd-sec {
+  margin-top: 52px;
+}
+.pd-sec--lead {
+  margin-top: 32px;
+}
+.pd-sec:empty {
+  display: none;
+}
+.pd-sec__title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-strong);
+  font-size: 1.2rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+.pd-sec__num {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.pd-sub {
+  margin: 20px 0 8px;
+  font-size: 1rem;
+  color: var(--text);
+}
+.pd-p {
+  margin: 0 0 12px;
+}
+.pd-label {
+  margin: 22px 0 4px;
+  color: var(--text);
+}
+.pd-label:first-child {
+  margin-top: 0;
+}
+.pd-list {
+  margin: 0 0 14px;
+  padding-left: 1.25em;
+  list-style: disc;
+}
+ol.pd-list {
+  list-style: decimal;
+}
+.pd-list li {
+  margin: 6px 0;
+  padding-left: 2px;
+}
+.pd-list li::marker {
+  color: var(--text-3);
+}
+ol.pd-list li::marker {
+  font-family: var(--mono);
+  font-size: 0.86em;
+}
+.pd-callout {
+  margin: 8px 0 16px;
+  padding: 2px 0 2px 18px;
+  border-left: 2px solid var(--border-strong);
+}
+.pd-callout > :last-child {
+  margin-bottom: 0;
+}
+.pd-sec--lead > .pd-callout:first-child {
+  border-left-color: var(--accent);
+  font-size: 1.04rem;
+}
+
+/* 트러블슈팅 (노션 토글) */
+.pd-toggle {
+  margin: 0 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.pd-toggle summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text);
+}
+.pd-toggle summary::-webkit-details-marker {
+  display: none;
+}
+.pd-toggle summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border-right: 1.5px solid var(--text-3);
+  border-bottom: 1.5px solid var(--text-3);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.25s var(--ease);
+}
+.pd-toggle[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.pd-toggle summary:hover {
+  background: var(--surface-2);
+  border-radius: 12px;
+}
+.pd-toggle__body {
+  padding: 4px 18px 18px;
+  border-top: 1px solid var(--border);
+}
+.pd-toggle__body > :first-child {
+  margin-top: 14px;
+}
+
+/* 표 */
+.pd-table {
+  margin: 4px 0 22px;
+  overflow-x: auto;
+}
+.pd-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.pd-table th {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--border-strong);
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.pd-table td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.pd-table td:first-child {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.pd-table td:nth-child(2) {
+  color: var(--text);
+  min-width: 9em;
+}
+
+/* 사진 */
+.pd-cap {
+  margin: 26px 0 10px;
+  font-size: 0.9rem;
+}
+.pd-sec__title + .pd-cap {
+  margin-top: 0;
+}
+.pd-img {
+  display: block;
+  width: 100%;
+  margin: 8px 0 14px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  cursor: zoom-in;
+  transition: border-color 0.2s;
+}
+.pd-img:hover {
+  border-color: var(--border-strong);
+}
+.pd-img img {
+  width: 100%;
+  height: auto;
+}
+
+/* 사진 크게 보기 (배경을 누르거나 Esc 로 닫는다) */
+.pd-zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 56px 24px 24px;
+  background: rgba(3, 5, 12, 0.92);
+  cursor: zoom-out;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.pd-zoom[hidden] {
+  display: none;
+}
+.pd-zoom.is-open {
+  opacity: 1;
+}
+/* 그리드 칸 안에서는 max-height:100% 가 높이를 잡지 못해 사진이 화면 아래로 잘렸다.
+   화면 크기에서 여백을 뺀 값으로 직접 제한해 사진 전체가 한 화면에 들어오게 한다 */
+.pd-zoom img {
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 80px);
+  max-height: calc(100dvh - 80px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  cursor: default;
+}
+.pd-zoom__close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  color: var(--text);
+}
+@media (max-width: 640px) {
+  .pd-zoom {
+    padding: 52px 8px 8px;
+  }
+  .pd-zoom img {
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 60px);
+    max-height: calc(100dvh - 60px);
+  }
+}
+
+/* 링크 미리보기 (노션 북마크) */
+.pd__doc .pd-bookmark {
+  display: flex;
+  align-items: stretch;
+  margin: 6px 0 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+.pd__doc .pd-bookmark:hover {
+  border-color: var(--accent);
+}
+.pd-bookmark__text {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  padding: 14px 18px;
+}
+.pd-bookmark__text > span {
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+.pd-bookmark small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--text-3);
+  word-break: break-all;
+}
+.pd-bookmark small img {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+}
+.pd-bookmark__cover {
+  flex: none;
+  width: 34%;
+  max-width: 240px;
+  border-left: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.pd-bookmark__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 860px) {
+  .pd__panel {
+    width: calc(100% - 32px);
+    height: calc(100% - 32px);
+  }
+  .pd__doc {
+    padding: 4px 28px 72px;
+  }
+}
+@media (max-width: 640px) {
+  .pd {
+    place-items: stretch;
+  }
+  .pd__panel {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+  .pd__bar {
+    height: 52px;
+    padding-left: 20px;
+  }
+  .pd__doc {
+    padding: 0 20px 64px;
+    font-size: 0.94rem;
+  }
+  .pd-title {
+    margin-bottom: 20px;
+  }
+  .pd-prop {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 10px 0;
+  }
+  .pd-prop dt {
+    line-height: 1.4;
+  }
+  .pd-sec {
+    margin-top: 40px;
+  }
+  /* 좁은 화면에서 표는 줄마다 한 덩어리로 쌓는다 */
+  .pd-table thead {
+    display: none;
+  }
+  .pd-table tr {
+    display: block;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pd-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .pd-table td:nth-child(3) {
+    margin-top: 2px;
+    font-size: 0.88rem;
+  }
+  .pd-toggle summary {
+    padding: 14px 16px;
+  }
+  /* 좁은 화면의 링크 카드는 미리보기 이미지를 위에 둔다 */
+  .pd__doc .pd-bookmark {
+    flex-direction: column;
+  }
+  .pd-bookmark__cover {
+    order: -1;
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 1200 / 630;
+    border-left: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pd-toggle__body {
+    padding: 4px 16px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd__panel {
+    transform: none;
+  }
+}

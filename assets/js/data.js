@@ -50,6 +50,21 @@ window.PORTFOLIO = {
     },
   ],
 
+  // 프로젝트 상세 보기 위쪽 칸(사용한 프로그램·스킬·언어)의 로고.
+  // 아래 skills 에 같은 이름이 있으면 그 로고를 쓰고, 여기서는 이름이 다른 것(alias)과 skills 에 없는 것만 정합니다.
+  // shape 는 공식 로고가 없는 개념이라 main.js 의 선 아이콘으로 대신합니다.
+  detailIcons: {
+    alias: { TS: "TypeScript", JS: "JavaScript", NeonDB: "Neon" },
+    items: {
+      IntelliJ: { icon: `${ICON}/intellij/intellij-original.svg` },
+      "VS Code": { icon: `${ICON}/vscode/vscode-original.svg` },
+      GitHub: { icon: `${ICON}/github/github-original.svg`, invert: true },
+      Orca: { icon: "assets/icons/orca.svg" },
+      SQL: { shape: "database" },
+      "CI/CD": { shape: "loop" },
+    },
+  },
+
   // main: true 는 주력 기술(★). icon 이 없는 기술은 shape(main.js 의 선 아이콘)나 glyph 글자를 대신 보여 줍니다.
   skills: [
     {
@@ -70,7 +85,7 @@ window.PORTFOLIO = {
       label: "프레임워크 · 라이브러리",
       items: [
         { name: "Spring Boot", icon: `${ICON}/spring/spring-original.svg`, main: true },
-        { name: "Spring Security", icon: `${ICON}/spring/spring-original.svg` },
+        { name: "Spring Security", icon: `${ICON}/spring/spring-original.svg`, main: true },
         { name: "Spring Data JPA", icon: `${ICON}/spring/spring-original.svg` },
         { name: "JUnit", icon: `${ICON}/junit/junit-original.svg` },
         { name: "React", icon: `${ICON}/react/react-original.svg` },
@@ -81,7 +96,7 @@ window.PORTFOLIO = {
       category: "API",
       label: "API",
       items: [
-        { name: "REST API", shape: "cloud" },
+        { name: "REST API", shape: "cloud", main: true },
         { name: "GraphQL", icon: `${ICON}/graphql/graphql-plain.svg` },
       ],
     },
@@ -93,7 +108,7 @@ window.PORTFOLIO = {
         { name: "Oracle DB", icon: `${ICON}/oracle/oracle-original.svg` },
         { name: "PostgreSQL", icon: `${ICON}/postgresql/postgresql-original.svg` },
         { name: "Neon", icon: "assets/icons/neon.svg" },
-        { name: "Redis", icon: `${ICON}/redis/redis-original.svg` },
+        { name: "Redis", icon: `${ICON}/redis/redis-original.svg`, main: true },
         { name: "MongoDB", icon: `${ICON}/mongodb/mongodb-original.svg` },
         { name: "Flyway", icon: `${ICON}/flyway/flyway-original.svg` },
       ],
@@ -106,7 +121,7 @@ window.PORTFOLIO = {
         { name: "AWS", icon: `${ICON}/amazonwebservices/amazonwebservices-original.svg`, invert: true, main: true },
         { name: "Vercel", icon: `${ICON}/vercel/vercel-original.svg`, invert: true, main: true },
         { name: "Firebase", icon: `${ICON}/firebase/firebase-original.svg` },
-        { name: "GitHub Actions", icon: `${ICON}/githubactions/githubactions-original.svg` },
+        { name: "GitHub Actions", icon: `${ICON}/githubactions/githubactions-original.svg`, main: true },
         { name: "Render", icon: "https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/render.svg", invert: true },
       ],
     },
@@ -142,6 +157,13 @@ window.PORTFOLIO = {
         "GitHub Actions로 CI·배포를 자동화하고, Docker 컨테이너로 AWS EC2에서 운영",
       ],
       stack: ["Java 21", "Spring Boot", "Spring Security", "MariaDB", "Redis", "QueryDSL", "Docker", "AWS"],
+      // 상세 보기의 '사용한 스킬'에 노션 값과 함께 보여 줄 기술(노션에는 없지만 저장소에서 쓰인 것)
+      extraSkills: ["Spring Data JPA", "Flyway", "GitHub Actions", "React"],
+      // 상세 보기 '기술 스택' 표: 분류별로 '기술' 칸 끝에 더할 것, 노션 표에 없는 분류는 새 줄로 더한다
+      extraTech: { Backend: ["Spring Data JPA"], DB: ["Flyway"], Infra: ["GitHub Actions"] },
+      extraTechRows: [
+        { category: "Frontend", tech: "React", reason: "백엔드에 집중하고 화면은 바이브 코딩으로 빠르게 구현하기 위해 채택" },
+      ],
       links: [
         { label: "서비스 보기", url: "https://d3gltjya6f51ok.cloudfront.net/", kind: "live" },
         { label: "GitHub", url: "https://github.com/solmin6320/Lost-and-Found", kind: "github" },
@@ -165,6 +187,10 @@ window.PORTFOLIO = {
         "정합성이 중요한 데이터는 PostgreSQL, 글 본문은 MongoDB, 캐시는 Redis로 역할 분리",
       ],
       stack: ["Java 21", "Spring Boot", "Spring Security", "GraphQL", "PostgreSQL", "MongoDB", "Redis", "Docker", "AWS"],
+      // 상세 보기의 '사용한 스킬'에 노션 값과 함께 보여 줄 기술(노션에는 없지만 저장소에서 쓰인 것)
+      extraSkills: ["GraphQL", "Spring Data JPA", "Flyway"],
+      // 상세 보기 '기술 스택' 표: 분류별로 '기술' 칸 끝에 더할 것
+      extraTech: { Backend: ["GraphQL", "Spring Data JPA"], DB: ["Flyway"] },
       links: [
         { label: "서비스 보기", url: "https://glog-front.vercel.app/", kind: "live" },
         { label: "GitHub", url: "https://github.com/solmin6320/GLog-Backend", kind: "github" },
@@ -188,6 +214,10 @@ window.PORTFOLIO = {
         "백엔드는 Render, 프론트엔드는 Vercel에 나누어 배포",
       ],
       stack: ["Java 21", "Spring Boot", "PostgreSQL", "OpenAI API", "React", "TypeScript", "Vite", "Tailwind CSS", "Render", "Vercel"],
+      // 상세 보기의 '사용한 스킬'에 노션 값과 함께 보여 줄 기술(노션에는 없지만 저장소에서 쓰인 것)
+      extraSkills: ["Tailwind CSS"],
+      // 상세 보기 '기술 스택' 표: 분류별로 '기술' 칸 끝에 더할 것
+      extraTech: { Frontend: ["Tailwind CSS"] },
       links: [
         { label: "서비스 보기", url: "https://project-fe-eosin.vercel.app/", kind: "live" },
         { label: "GitHub 조직", url: "https://github.com/Tmax-IT-Hope-School", kind: "github" },

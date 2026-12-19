@@ -22,6 +22,7 @@
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     blueprint:
       '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9M13 13h4M13 17h4"/>',
+    database: '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/>',
     loop: '<path d="M4 12a8 8 0 0 1 13.66-5.66L20 8.5"/><path d="M20 3.5v5h-5"/><path d="M20 12a8 8 0 0 1-13.66 5.66L4 15.5"/><path d="M4 20.5v-5h5"/>',
     shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
     rocket:
@@ -32,6 +33,8 @@
     award: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',
     cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
     briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    lines: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
   };
 
   /* ---------- 공용 버튼 ---------- */
@@ -185,7 +188,9 @@
             <span class="skill-group__en">${esc(g.category)}</span>
           </header>
           <ul class="chips">
-            ${g.items
+            ${[...g.items]
+              // 주력(★) 기술을 맨 왼쪽부터 먼저 보여 주고, 나머지는 data.js 순서 그대로 (정렬은 순서를 지킨다)
+              .sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0))
               .map(
                 (it, i) => `<li class="chip pop${it.main ? " chip--main" : ""}" style="--d:${0.2 + i * 0.06}s">
                   ${
@@ -368,7 +373,7 @@
             <p class="project__summary">${esc(pr.summary)}</p>
             <ul class="project__features">${pr.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
             <ul class="tags" aria-label="사용 기술">${pr.stack.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-            <div class="project__actions">${pr.links.map((l) => linkButton(l)).join("")}</div>
+            <div class="project__actions">${detailButton(pr)}${pr.links.map((l) => linkButton(l)).join("")}</div>
           </div>
         </article>`;
       })
@@ -404,6 +409,285 @@
           requestAnimationFrame(() => requestAnimationFrame(() => reveal(card)));
         }
       });
+    });
+  }
+
+  // 노션에 상세 내용이 있는 프로젝트만 '상세히 보기'를 열 수 있고, 없는 프로젝트는 준비 중으로 보여 준다
+  function detailButton(pr) {
+    if (!(window.PROJECT_DETAILS || {})[pr.id]) {
+      return `<span class="btn btn--disabled">${svg(ICONS.lines)}상세히 보기 · 준비 중</span>`;
+    }
+    return `<button type="button" class="btn btn--ghost" data-detail="${esc(pr.id)}" aria-haspopup="dialog">${svg(ICONS.lines)}상세히 보기</button>`;
+  }
+
+  /* ---------- 03-1. 프로젝트 상세 (노션 내용) ---------- */
+  // 글자는 project-details.js 에 노션 원문 그대로 들어 있고, 여기서는 모양만 입힌다
+  function richText(rt) {
+    return (rt || [])
+      .map(([text, m = {}]) => {
+        let h = esc(text).replace(/\n/g, "<br>");
+        if (m.c) h = `<code>${h}</code>`;
+        if (m.b) h = `<strong>${h}</strong>`;
+        if (m.i) h = `<em>${h}</em>`;
+        if (m.s) h = `<s>${h}</s>`;
+        if (m.u) h = `<u>${h}</u>`;
+        if (m.h) h = `<span class="pd-hl pd-hl--${esc(m.h)}">${h}</span>`;
+        if (m.a) h = `<a href="${esc(m.a)}" target="_blank" rel="noopener noreferrer">${h}</a>`;
+        return h;
+      })
+      .join("")
+      .replace(/(<br>)+$/, "");
+  }
+  const plain = (rt) => (rt || []).map((r) => r[0]).join("");
+  const allBold = (rt) => (rt || []).length > 0 && rt.every((r) => r[1] && r[1].b);
+
+  function detailBlocks(list) {
+    return list
+      .map((b) => {
+        switch (b.t) {
+          case "h":
+            // 큰 제목마다 구역을 닫고 새로 연다 (노션의 1️⃣ 같은 번호는 숫자 표시로 바꿨다)
+            return `</section><section class="pd-sec"><h3 class="pd-sec__title">${
+              b.n ? `<span class="pd-sec__num">${String(b.n).padStart(2, "0")}</span>` : ""
+            }<span>${richText(b.rt)}</span></h3>`;
+          case "h2":
+            return `<h4 class="pd-sub">${richText(b.rt)}</h4>`;
+          case "cap":
+            return `<p class="pd-cap">${richText(b.rt)}</p>`;
+          case "p":
+            // '문제 상황', '-협업-' 처럼 문단 전체가 굵은 짧은 줄은 소제목처럼 보이게 한다
+            return `<p class="${allBold(b.rt) && plain(b.rt).length <= 24 ? "pd-label" : "pd-p"}">${richText(b.rt)}</p>`;
+          case "ul":
+          case "ol":
+            return `<${b.t} class="pd-list">${b.items
+              .map((it) => `<li>${richText(it.rt)}${it.c ? detailBlocks(it.c) : ""}</li>`)
+              .join("")}</${b.t}>`;
+          case "callout":
+            return `<div class="pd-callout">${detailBlocks(b.c)}</div>`;
+          case "toggle":
+            return `<details class="pd-toggle"><summary><span>${richText(b.rt)}</span></summary><div class="pd-toggle__body">${detailBlocks(
+              b.c
+            )}</div></details>`;
+          case "table": {
+            const [head, ...rows] = b.head ? b.rows : [null, ...b.rows];
+            const labels = head ? head.map(plain) : [];
+            return `<div class="pd-table"><table>${
+              head ? `<thead><tr>${head.map((c) => `<th scope="col">${richText(c)}</th>`).join("")}</tr></thead>` : ""
+            }<tbody>${rows
+              .map(
+                (r) =>
+                  `<tr>${r.map((c, i) => `<td data-label="${esc(labels[i] || "")}">${richText(c)}</td>`).join("")}</tr>`
+              )
+              .join("")}</tbody></table></div>`;
+          }
+          case "img":
+            return `<button type="button" class="pd-img" data-zoom="${esc(b.src)}" aria-label="사진 크게 보기"><img src="${esc(
+              b.src
+            )}" alt="" loading="lazy" decoding="async"${b.ratio ? ` style="aspect-ratio:${1 / b.ratio}"` : ""}></button>`;
+          case "bookmark":
+            // 노션 링크 카드: 왼쪽에 제목·설명·주소(아이콘), 오른쪽에 미리보기 이미지
+            return `<a class="pd-bookmark${b.cover ? " has-cover" : ""}" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">
+              <span class="pd-bookmark__text"><strong>${richText(b.title)}</strong>${
+                b.desc && b.desc.length ? `<span>${richText(b.desc)}</span>` : ""
+              }<small>${b.icon ? `<img src="${esc(b.icon)}" alt="" width="16" height="16">` : ""}${esc(b.url)}</small></span>${
+                b.cover ? `<span class="pd-bookmark__cover"><img src="${esc(b.cover)}" alt="" loading="lazy" decoding="async"></span>` : ""
+              }</a>`;
+          default:
+            return "";
+        }
+      })
+      .join("");
+  }
+
+  // 상세 보기 칩 왼쪽의 작은 로고: 기술 스택(data.skills)과 같은 로고를 쓰고, 없으면 data.detailIcons 에서 찾는다
+  function chipLogo(name) {
+    const di = data.detailIcons || { alias: {}, items: {} };
+    const key = di.alias[name] || name;
+    let it = di.items[key];
+    for (const g of data.skills) it = it || g.items.find((x) => x.name === key);
+    if (!it) return "";
+    if (it.icon) return `<img class="pd-chip__logo${it.invert ? " invert-dark" : ""}" src="${esc(it.icon)}" alt="" width="14" height="14" loading="lazy" decoding="async" />`;
+    if (it.shape && ICONS[it.shape]) return svg(ICONS[it.shape], "pd-chip__logo pd-chip__logo--line");
+    return "";
+  }
+
+  function detailHtml(pr, d) {
+    const extra = pr.extraSkills || [];
+    // 위쪽 칸 순서: 프로그램 → 스킬 → 언어 → 프로젝트 방식 → 맡은 역할(맨 아래). 목록에 없는 칸은 원래 순서대로 그 뒤에
+    const ORDER = ["사용한 프로그램", "사용한 스킬", "사용한 언어", "프로젝트 방식", "맡은 역할"];
+    const rank = (n) => (ORDER.includes(n) ? ORDER.indexOf(n) : ORDER.length);
+    const props = [...d.props]
+      .sort((a, b) => rank(a.name) - rank(b.name))
+      .map((p) => {
+        let values = p.values;
+        // 노션에는 없지만 저장소에서 쓰인 기술을 '사용한 스킬'에 함께 넣는다 (data.js extraSkills)
+        if (p.name === "사용한 스킬") values = [...values, ...extra.filter((x) => !values.includes(x))];
+        const body =
+          p.type === "text"
+            ? `<span class="pd-prop__text">${esc(values.join(""))}</span>`
+            : `<ul class="pd-chips">${values.map((v) => `<li>${chipLogo(v)}${esc(v)}</li>`).join("")}</ul>`;
+        return `<div class="pd-prop"><dt>${esc(p.name)}</dt><dd>${body}</dd></div>`;
+      })
+      .join("");
+    return `<header class="pd-head">
+        <p class="pd-kicker">${esc(pr.title)} · ${esc(pr.subtitle)}</p>
+        <h2 class="pd-title" id="pdTitle">${esc(d.title)}</h2>
+        <dl class="pd-props">${props}</dl>
+      </header><section class="pd-sec pd-sec--lead">${detailBlocks(withExtraTech(pr, d.blocks))}</section>`;
+  }
+
+  // '기술 스택' 표(첫 칸이 '분류')에 data.js 의 extraTech·extraTechRows 를 더한다. 노션 원문 데이터는 건드리지 않고 복사본에 더한다
+  function withExtraTech(pr, blocks) {
+    const add = pr.extraTech || {};
+    const rows = pr.extraTechRows || [];
+    if (!Object.keys(add).length && !rows.length) return blocks;
+    return blocks.map((b) => {
+      if (b.t !== "table" || !b.head || plain(b.rows[0][0]) !== "분류") return b;
+      const out = b.rows.map((r, i) => {
+        const extra = i ? add[plain(r[0])] : null;
+        return extra ? [r[0], [...r[1], [", " + extra.join(", ")]], ...r.slice(2)] : r;
+      });
+      rows.forEach((x) => out.push([[[x.category]], [[x.tech]], [[x.reason]]]));
+      return { ...b, rows: out };
+    });
+  }
+
+  function setupDetail() {
+    const details = window.PROJECT_DETAILS || {};
+    const root = document.createElement("div");
+    root.className = "pd";
+    root.hidden = true;
+    root.innerHTML = `<div class="pd__backdrop" data-close></div>
+      <div class="pd__panel" role="dialog" aria-modal="true" aria-labelledby="pdTitle" tabindex="-1">
+        <div class="pd__bar"><span class="pd__bar-title"></span>
+          <button type="button" class="pd__close" data-close aria-label="상세 닫기">${svg(ICONS.close)}</button></div>
+        <div class="pd__scroll"><article class="pd__doc"></article></div>
+      </div>
+      <div class="pd-zoom" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+        <button type="button" class="pd__close pd-zoom__close" aria-label="사진 닫기">${svg(ICONS.close)}</button>
+        <img alt="">
+      </div>`;
+    document.body.appendChild(root);
+    const panel = $(".pd__panel", root);
+    const scroller = $(".pd__scroll", root);
+    const doc = $(".pd__doc", root);
+    const barTitle = $(".pd__bar-title", root);
+    let opener = null;
+    let pushed = false;
+    let timer = 0;
+
+    /* 사진 크게 보기: 배경을 누르거나 Esc·닫기 버튼·뒤로 가기로 닫고, 상세 창으로 돌아간다 */
+    const zoom = $(".pd-zoom", root);
+    const zoomImg = $("img", zoom);
+    let zoomFrom = null;
+    let zoomPushed = false;
+    let skipPop = false; // 닫기 버튼 등으로 닫으며 기록을 되돌릴 때 생기는 popstate 는 한 번 건너뛴다
+    const openZoom = (btn) => {
+      zoomFrom = btn;
+      zoomImg.src = btn.dataset.zoom;
+      zoom.hidden = false;
+      requestAnimationFrame(() => zoom.classList.add("is-open"));
+      $(".pd-zoom__close", zoom).focus({ preventScroll: true });
+      history.pushState({ pdZoom: 1 }, "");
+      zoomPushed = true;
+    };
+    const closeZoom = (fromHistory = false) => {
+      if (zoom.hidden) return;
+      zoom.classList.remove("is-open");
+      zoom.hidden = true;
+      zoomImg.removeAttribute("src");
+      if (zoomPushed && !fromHistory) {
+        skipPop = true;
+        history.back();
+      }
+      zoomPushed = false;
+      if (zoomFrom) zoomFrom.focus({ preventScroll: true });
+    };
+
+    const finish = () => {
+      root.hidden = true;
+      doc.innerHTML = "";
+      document.documentElement.classList.remove("pd-open");
+      document.documentElement.style.removeProperty("--sbw");
+      if (opener) opener.focus({ preventScroll: true });
+    };
+    const open = (id, btn) => {
+      const pr = data.projects.find((p) => p.id === id);
+      if (!pr || !details[id]) return;
+      clearTimeout(timer);
+      opener = btn;
+      doc.innerHTML = detailHtml(pr, details[id]);
+      barTitle.textContent = details[id].title;
+      root.classList.remove("is-scrolled");
+      // 스크롤바가 사라지며 페이지가 옆으로 밀리지 않게 그 폭만큼 채운다
+      const sbw = window.innerWidth - document.documentElement.clientWidth;
+      document.documentElement.style.setProperty("--sbw", sbw + "px");
+      document.documentElement.classList.add("pd-open");
+      root.hidden = false;
+      scroller.scrollTop = 0;
+      requestAnimationFrame(() => root.classList.add("is-open"));
+      panel.focus({ preventScroll: true });
+      // 휴대폰의 뒤로 가기로도 닫히도록 기록을 하나 남긴다 (주소는 그대로)
+      if (!pushed) {
+        history.pushState({ pd: id }, "");
+        pushed = true;
+      }
+    };
+    const close = (fromHistory = false) => {
+      if (root.hidden || !root.classList.contains("is-open")) return;
+      root.classList.remove("is-open");
+      if (pushed && !fromHistory) history.back();
+      pushed = false;
+      if (reduceMotion) finish();
+      else timer = setTimeout(finish, 220);
+    };
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-detail]");
+      if (btn) return open(btn.dataset.detail, btn);
+      if (root.hidden) return;
+      if (!zoom.hidden) {
+        // 사진 위를 누른 것만 빼고(배경·닫기 버튼) 모두 닫는다
+        if (e.target !== zoomImg) closeZoom();
+        return;
+      }
+      const z = e.target.closest("[data-zoom]");
+      if (z) return openZoom(z);
+      if (e.target.closest("[data-close]")) close();
+    });
+    window.addEventListener("popstate", () => {
+      if (skipPop) return (skipPop = false);
+      if (!zoom.hidden) return closeZoom(true);
+      close(true);
+    });
+    scroller.addEventListener("scroll", () => root.classList.toggle("is-scrolled", scroller.scrollTop > 60), {
+      passive: true,
+    });
+    document.addEventListener("keydown", (e) => {
+      if (root.hidden) return;
+      if (!zoom.hidden) {
+        // 사진을 보는 중에는 Esc 가 사진만 닫고, 초점은 닫기 버튼에 머문다
+        if (e.key === "Escape") closeZoom();
+        else if (e.key === "Tab") {
+          e.preventDefault();
+          $(".pd-zoom__close", zoom).focus();
+        }
+        return;
+      }
+      if (e.key === "Escape") return close();
+      if (e.key !== "Tab") return;
+      // 창 안에서만 초점이 돌게 한다
+      const f = $$('a[href], button, summary, [tabindex]:not([tabindex="-1"])', panel).filter((el) => el.offsetParent);
+      if (!f.length) return;
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     });
   }
 
@@ -739,7 +1023,9 @@
       const next = dir > 0 ? list.find((v) => v > y + 8) : [...list].reverse().find((v) => v < y - 8);
       if (next !== undefined) go(next);
     };
-    const menuOpen = () => document.body.classList.contains("nav-open");
+    // 메뉴나 프로젝트 상세 창이 열려 있으면 페이지 이동을 멈추고 그 안의 스크롤을 그대로 둔다
+    const menuOpen = () =>
+      document.body.classList.contains("nav-open") || document.documentElement.classList.contains("pd-open");
 
     /* 휠·트랙패드: 이어지는 입력은 한 번의 동작으로 보되, 새로 쓸어 넘긴 것은 알아챈다.
        Mac 트랙패드는 손을 뗀 뒤에도 1~2초 넘게 점점 작아지는 관성 입력이 이어져서,
@@ -993,6 +1279,7 @@
   }
 
   setupMenu();
+  setupDetail();
   setupAnchors();
   setupScroll();
   setupSpotlight();
