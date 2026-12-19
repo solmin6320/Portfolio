@@ -330,7 +330,7 @@ window.PROJECT_DETAILS = {
       ],
       [
        [
-        "관계형 데이터 + 조회 캐싱 및 TTL 활용"
+        "관계형 데이터 + 조회 캐싱 및 TTL 활용, DB 구조 변경은 Flyway로 관리"
        ]
       ]
      ],
@@ -1550,7 +1550,7 @@ window.PROJECT_DETAILS = {
       ],
       [
        [
-        "판정은 트랜잭션, 글은 문서, 캐시는 TTL로 분리하기 위해 선정"
+        "판정은 PostgreSQL(트랜잭션), 글·댓글은 MongoDB(문서), 캐시는 Redis(TTL)로 나눠 저장하고, DB 구조 변경은 Flyway로 관리하기 위해 선정"
        ]
       ]
      ],
