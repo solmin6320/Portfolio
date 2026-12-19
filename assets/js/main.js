@@ -363,6 +363,10 @@
     $("#projectsBody").innerHTML = data.projects
       .map((pr, i) => {
         const kind = pr.badges.some((b) => b.type === "solo") ? "solo" : "team";
+        // 버튼 순서: 서비스(보기·준비 중) → 상세히 보기 → GitHub
+        const isService = (l) => l.kind === "live" || l.kind === "pending";
+        const serviceLinks = pr.links.filter(isService);
+        const otherLinks = pr.links.filter((l) => !isService(l));
         return `<article class="project ${i % 2 ? "project--reverse reveal-right" : "reveal-left"}" data-kind="${kind}" id="project-${esc(pr.id)}">
           <div class="project__cover" aria-hidden="true">${coverArt(pr.cover)}</div>
           <div class="project__body">
@@ -373,7 +377,7 @@
             <p class="project__summary">${esc(pr.summary)}</p>
             <ul class="project__features">${pr.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
             <ul class="tags" aria-label="사용 기술">${pr.stack.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-            <div class="project__actions">${detailButton(pr)}${pr.links.map((l) => linkButton(l)).join("")}</div>
+            <div class="project__actions">${serviceLinks.map((l) => linkButton(l)).join("")}${detailButton(pr)}${otherLinks.map((l) => linkButton(l)).join("")}</div>
           </div>
         </article>`;
       })
