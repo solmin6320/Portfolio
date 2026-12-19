@@ -60,6 +60,7 @@ window.PORTFOLIO = {
       "VS Code": { icon: `${ICON}/vscode/vscode-original.svg` },
       GitHub: { icon: `${ICON}/github/github-original.svg`, invert: true },
       Orca: { icon: "assets/icons/orca.svg" },
+      QueryDSL: { icon: "assets/icons/querydsl.png" },
       SQL: { shape: "database" },
       "CI/CD": { shape: "loop" },
     },
@@ -158,9 +159,9 @@ window.PORTFOLIO = {
       ],
       stack: ["Java 21", "Spring Boot", "Spring Security", "MariaDB", "Redis", "QueryDSL", "Docker", "AWS"],
       // 상세 보기의 '사용한 스킬'에 노션 값과 함께 보여 줄 기술(노션에는 없지만 저장소에서 쓰인 것)
-      extraSkills: ["Spring Data JPA", "Flyway", "GitHub Actions", "React"],
+      extraSkills: ["Spring Data JPA", "QueryDSL", "Flyway", "GitHub Actions", "React"],
       // 상세 보기 '기술 스택' 표: 분류별로 '기술' 칸 끝에 더할 것, 노션 표에 없는 분류는 새 줄로 더한다
-      extraTech: { Backend: ["Spring Data JPA"], DB: ["Flyway"], Infra: ["GitHub Actions"] },
+      extraTech: { Backend: ["Spring Data JPA", "QueryDSL"], DB: ["Flyway"], Infra: ["GitHub Actions"] },
       extraTechRows: [
         { category: "Frontend", tech: "React", reason: "백엔드에 집중하고 화면은 바이브 코딩으로 빠르게 구현하기 위해 채택" },
       ],
