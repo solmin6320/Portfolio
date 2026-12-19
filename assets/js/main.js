@@ -618,7 +618,7 @@
     };
 
     let busy = false;
-    let lastWheel = 0;
+    let pending = 0; // 이동 중에 들어온 새 동작(휠·터치)은 버리지 않고, 이동이 끝나면 이어서 한 칸 더 간다
     const go = (to) => {
       busy = true;
       const from = window.scrollY;
@@ -627,13 +627,21 @@
         const t = Math.min(1, (now - start) / DURATION);
         window.scrollTo({ top: from + (to - from) * ease(t), behavior: "instant" });
         if (t < 1) requestAnimationFrame(step);
-        else busy = false;
+        else {
+          busy = false;
+          const d = pending;
+          pending = 0;
+          if (d) move(d);
+        }
       };
       requestAnimationFrame(step);
     };
-    // dir: 1 이면 다음, -1 이면 이전 맞춤 지점으로
-    const move = (dir) => {
-      if (busy) return;
+    // dir: 1 이면 다음, -1 이면 이전 맞춤 지점으로. queue 가 참이면 이동 중일 때 예약해 둔다
+    const move = (dir, queue = false) => {
+      if (busy) {
+        if (queue) pending = dir;
+        return;
+      }
       const y = window.scrollY;
       const list = stops();
       const next = dir > 0 ? list.find((v) => v > y + 8) : [...list].reverse().find((v) => v < y - 8);
@@ -641,17 +649,38 @@
     };
     const menuOpen = () => document.body.classList.contains("nav-open");
 
+    /* 휠·트랙패드: 이어지는 입력은 한 번의 동작으로 보되, 새로 쓸어 넘긴 것은 알아챈다.
+       Mac 트랙패드는 손을 뗀 뒤에도 1~2초 넘게 점점 작아지는 관성 입력이 이어져서,
+       "입력 사이가 200ms 넘게 비어야 새 동작"으로만 보면 그사이에 다시 쓸어도 무시되었다.
+       그래서 관성으로 줄어들던 입력이 다시 크게 커지거나 방향이 바뀌면 새 동작으로 본다 */
+    let lastWheel = 0;
+    let lastDir = 0;
+    let armed = false; // 새 동작이 시작되어 아직 이동을 일으키지 않은 상태
+    let firedAt = 0;
+    let peak = 0; // 이동을 일으킨 뒤 가장 컸던 입력
+    let trough = 0; // 그 뒤로 가장 작아진 입력
     window.addEventListener(
       "wheel",
       (e) => {
         if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX) || menuOpen()) return;
         e.preventDefault();
         const now = performance.now();
-        // 트랙패드 관성처럼 이어지는 휠 입력은 한 번의 이동으로 본다
-        const continuous = now - lastWheel < 200;
+        const abs = Math.abs(e.deltaY);
+        const dir = e.deltaY > 0 ? 1 : -1;
+        let fresh = now - lastWheel > 200 || dir !== lastDir;
+        // 한 번 쓸 때 처음 잠깐 커지는 구간(가속)은 새 동작으로 보지 않도록, 이동 직후 250ms는 비교하지 않는다.
+        // 관성으로 충분히 줄어든 뒤(가장 컸던 값의 60% 이하) 다시 크게 늘면 새로 쓸어 넘긴 것이다
+        if (!fresh && now - firedAt > 250 && trough <= peak * 0.6 && abs >= trough * 1.6 + 4) fresh = true;
+        if (abs >= peak) peak = trough = abs;
+        else trough = Math.min(trough, abs);
         lastWheel = now;
-        if (busy || continuous || Math.abs(e.deltaY) < 2) return;
-        move(e.deltaY > 0 ? 1 : -1);
+        lastDir = dir;
+        if (fresh) armed = true;
+        if (!armed || abs < 2) return;
+        armed = false;
+        firedAt = now;
+        peak = trough = abs;
+        move(dir, true);
       },
       { passive: false }
     );
@@ -684,7 +713,8 @@
       if (!touch || touch.axis !== "y") return (touch = null);
       const dy = touch.y - e.changedTouches[0].clientY;
       touch = null;
-      if (Math.abs(dy) >= 30) move(dy > 0 ? 1 : -1);
+      // 이동하는 도중에 다시 쓸어도 버리지 않고 이어서 한 칸 더 간다
+      if (Math.abs(dy) >= 30) move(dy > 0 ? 1 : -1, true);
     });
     window.addEventListener("touchcancel", () => (touch = null));
 
