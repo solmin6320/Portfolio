@@ -147,7 +147,7 @@ healthcheck:
 - interval: 상태 확인 간격
 - timeout: 상태 확인 명령의 제한 시간
 - retries: 실패를 허용하는 횟수
-- start_period: 컨테이너 시작 직후 상태 확인을 위한 초기 유에 시간
+- start_period: 컨테이너 시작 직후 상태 확인을 위한 초기 유예 시간
 
 ```yaml
 volumes:

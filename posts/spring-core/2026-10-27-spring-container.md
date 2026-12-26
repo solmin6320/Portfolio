@@ -23,7 +23,7 @@ pinned: false
 
 예시 코드
 ```java
-UserService userService = beanFactory.getBean(UserService.class)
+UserService userService = beanFactory.getBean(UserService.class);
 ```
  BeanFactory 계열의 객체에서 UserService 타입의 Bean을 조회하는 예시
 
