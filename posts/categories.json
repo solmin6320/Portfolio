@@ -1,0 +1,40 @@
+{
+  "categories": [
+    {
+      "slug": "java",
+      "name": "Java",
+      "description": "",
+      "order": 0
+    },
+    {
+      "slug": "spring-core",
+      "name": "스프링 코어",
+      "description": "",
+      "order": 1
+    },
+    {
+      "slug": "aws",
+      "name": "AWS",
+      "description": "",
+      "order": 2
+    },
+    {
+      "slug": "docker",
+      "name": "Docker",
+      "description": "",
+      "order": 3
+    },
+    {
+      "slug": "cs",
+      "name": "CS",
+      "description": "",
+      "order": 4
+    },
+    {
+      "slug": "os",
+      "name": "OS",
+      "description": "",
+      "order": 5
+    }
+  ]
+}

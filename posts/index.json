@@ -1,0 +1,212 @@
+{
+  "site": {
+    "title": "메모 블로그",
+    "subtitle": "공부한 것을 기록하는 곳"
+  },
+  "posts": [
+    {
+      "id": "2026-11-03-pcb",
+      "title": "PCB",
+      "summary": "PCB가 무엇인가?",
+      "created": "2026-11-03T00:40:45+09:00",
+      "updated": "2026-11-03T00:40:45+09:00",
+      "tags": [
+        "운영체제"
+      ],
+      "category": "os",
+      "pinned": false
+    },
+    {
+      "id": "2026-10-27-bean",
+      "title": "Bean",
+      "summary": "Bean 객체는 뭘까?",
+      "created": "2026-10-27T23:52:55+09:00",
+      "updated": "2026-10-28T00:09:18+09:00",
+      "tags": [
+        "Spring"
+      ],
+      "category": "spring-core",
+      "pinned": false
+    },
+    {
+      "id": "2026-10-27-spring-container",
+      "title": "Spring Container",
+      "summary": "Spring Container는 무엇일까?",
+      "created": "2026-10-27T00:43:34+09:00",
+      "updated": "2026-10-27T23:53:42+09:00",
+      "tags": [
+        "Spring"
+      ],
+      "category": "spring-core",
+      "pinned": false
+    },
+    {
+      "id": "2026-10-23-ec2",
+      "title": "VPC",
+      "summary": "VPC가 무엇인가?",
+      "created": "2026-10-23T22:36:30+09:00",
+      "updated": "2026-10-24T00:16:43+09:00",
+      "tags": [
+        "AWS"
+      ],
+      "category": "aws",
+      "pinned": false
+    },
+    {
+      "id": "2026-10-19-docker-compose",
+      "title": "Docker Compose",
+      "summary": "Docker Compose가 무엇인가?",
+      "created": "2026-10-19T19:50:56+09:00",
+      "updated": "2026-10-19T19:50:56+09:00",
+      "tags": [
+        "Docker"
+      ],
+      "category": "docker",
+      "pinned": false
+    },
+    {
+      "id": "2026-10-15-note-222413",
+      "title": "네트워크",
+      "summary": "네트워크가 무엇인가?",
+      "created": "2026-10-15T23:37:50+09:00",
+      "updated": "2026-10-15T23:37:50+09:00",
+      "tags": [
+        "CS"
+      ],
+      "category": "cs",
+      "pinned": false
+    },
+    {
+      "id": "2026-10-04-ram",
+      "title": "RAM",
+      "summary": "RAM이 무엇인가?",
+      "created": "2026-10-04T22:16:56+09:00",
+      "updated": "2026-10-04T22:16:56+09:00",
+      "tags": [
+        "CS"
+      ],
+      "category": "cs",
+      "pinned": false
+    },
+    {
+      "id": "2026-10-03-note-230825",
+      "title": "디스크(저장장치)",
+      "summary": "디스크가 무엇인가?",
+      "created": "2026-10-04T00:09:30+09:00",
+      "updated": "2026-10-04T00:09:30+09:00",
+      "tags": [
+        "CS"
+      ],
+      "category": "cs",
+      "pinned": false
+    },
+    {
+      "id": "2026-10-02-note-034716",
+      "title": "그래픽 카드",
+      "summary": "그래픽 카드가 무엇인가?",
+      "created": "2026-10-02T03:59:58+09:00",
+      "updated": "2026-10-02T03:59:58+09:00",
+      "tags": [
+        "CS"
+      ],
+      "category": "cs",
+      "pinned": false
+    },
+    {
+      "id": "2026-10-02-cpu",
+      "title": "CPU",
+      "summary": "CPU가 무엇인가?",
+      "created": "2026-10-02T02:03:32+09:00",
+      "updated": "2026-10-02T03:45:49+09:00",
+      "tags": [
+        "CS"
+      ],
+      "category": "cs",
+      "pinned": false
+    },
+    {
+      "id": "2026-09-30-docker",
+      "title": "Docker",
+      "summary": "Docker가 무엇인가?",
+      "created": "2026-09-30T08:49:10+09:00",
+      "updated": "2026-10-19T19:17:00+09:00",
+      "tags": [
+        "Docker"
+      ],
+      "category": "docker",
+      "pinned": false
+    },
+    {
+      "id": "2026-09-29-aop",
+      "title": "AOP",
+      "summary": "AOP가 무엇인가?",
+      "created": "2026-09-29T10:05:21+09:00",
+      "updated": "2026-09-29T10:57:21+09:00",
+      "tags": [
+        "spring"
+      ],
+      "category": "spring-core",
+      "pinned": false
+    },
+    {
+      "id": "2026-09-28-ec2",
+      "title": "EC2",
+      "summary": "AWS에 EC2가 무엇인가?",
+      "created": "2026-09-28T10:58:24+09:00",
+      "updated": "2026-09-28T13:25:12+09:00",
+      "tags": [
+        "AWS"
+      ],
+      "category": "aws",
+      "pinned": false
+    },
+    {
+      "id": "2026-09-28-di",
+      "title": "DI",
+      "summary": "DI가 무엇인가?",
+      "created": "2026-09-28T08:20:11+09:00",
+      "updated": "2026-09-28T08:52:21+09:00",
+      "tags": [
+        "Spring"
+      ],
+      "category": "spring-core",
+      "pinned": false
+    },
+    {
+      "id": "2026-09-27-aws",
+      "title": "AWS",
+      "summary": "AWS가 무엇인가?",
+      "created": "2026-09-27T22:39:14+09:00",
+      "updated": "2026-09-30T08:17:54+09:00",
+      "tags": [
+        "AWS"
+      ],
+      "category": "aws",
+      "pinned": false
+    },
+    {
+      "id": "2026-09-25-ioc-di",
+      "title": "IoC",
+      "summary": "Ioc",
+      "created": "2026-09-25T00:20:25+09:00",
+      "updated": "2026-09-28T08:54:52+09:00",
+      "tags": [
+        "Spring"
+      ],
+      "category": "spring-core",
+      "pinned": false
+    },
+    {
+      "id": "2026-09-21-note-125149",
+      "title": "캡슐화",
+      "summary": "캡슐화",
+      "created": "2026-09-21T13:34:03+09:00",
+      "updated": "2026-09-21T13:34:03+09:00",
+      "tags": [
+        "Java"
+      ],
+      "category": "java",
+      "pinned": false
+    }
+  ]
+}
