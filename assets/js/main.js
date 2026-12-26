@@ -615,13 +615,11 @@
       document.documentElement.style.removeProperty("--sbw");
       if (opener) opener.focus({ preventScroll: true });
     };
-    const open = (id, btn) => {
-      const pr = data.projects.find((p) => p.id === id);
-      if (!pr || !details[id]) return;
+    const open = ({ id, title, html }, btn) => {
       clearTimeout(timer);
       opener = btn;
-      doc.innerHTML = detailHtml(pr, details[id]);
-      barTitle.textContent = details[id].title;
+      doc.innerHTML = html;
+      barTitle.textContent = title;
       root.classList.remove("is-scrolled");
       // 스크롤바가 사라지며 페이지가 옆으로 밀리지 않게 그 폭만큼 채운다
       const sbw = window.innerWidth - document.documentElement.clientWidth;
@@ -637,6 +635,21 @@
         pushed = true;
       }
     };
+    const openProject = (id, btn) => {
+      const pr = data.projects.find((p) => p.id === id);
+      if (pr && details[id]) open({ id, title: details[id].title, html: detailHtml(pr, details[id]) }, btn);
+    };
+    // 글은 창을 먼저 열고, 원본 파일을 읽는 대로 본문을 채운다
+    const openMemo = (id, btn) => {
+      const post = memos && memos.posts.find((p) => p.id === id);
+      if (!post) return;
+      open({ id, title: post.title, html: memoHtml(post) }, btn);
+      const body = $(".memo-doc", doc);
+      window.MEMO.render(post)
+        .then((content) => body.replaceChildren(content))
+        .catch(() => (body.innerHTML = `<p>글을 불러오지 못했습니다. 창을 닫고 다시 열어 주세요.</p>`))
+        .finally(() => body.removeAttribute("aria-busy"));
+    };
     const close = (fromHistory = false) => {
       if (root.hidden || !root.classList.contains("is-open")) return;
       root.classList.remove("is-open");
@@ -648,7 +661,9 @@
 
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-detail]");
-      if (btn) return open(btn.dataset.detail, btn);
+      if (btn) return openProject(btn.dataset.detail, btn);
+      const memo = e.target.closest("[data-memo]");
+      if (memo) return openMemo(memo.dataset.memo, memo);
       if (root.hidden) return;
       if (!zoom.hidden) {
         // 사진 위를 누른 것만 빼고(배경·닫기 버튼) 모두 닫는다
@@ -695,7 +710,78 @@
     });
   }
 
-  /* ---------- 04. 자격증 ---------- */
+  /* ---------- 04. 메모 블로그 ---------- */
+  // 글 목록과 본문은 posts/ 의 원본 파일에서 읽는다 (memo.js)
+  let memos = null;
+  const day = (iso) => iso.slice(0, 10).replace(/-/g, ".");
+  const memoCategory = (post) => (memos.categories.find((c) => c.slug === post.category) || { name: post.category }).name;
+
+  function renderMemos() {
+    const list = $("#memosBody");
+    if (!memos) {
+      list.outerHTML = `<p class="memo-error reveal" id="memosBody">글 목록을 불러오지 못했습니다. 새로 고침해 주세요.</p>`;
+      return;
+    }
+    const count = (slug) => memos.posts.filter((p) => p.category === slug).length;
+    const filters = [
+      { key: "all", label: "전체", n: memos.posts.length },
+      ...memos.categories.map((c) => ({ key: c.slug, label: c.name, n: count(c.slug) })),
+    ].filter((f) => f.n);
+    const box = $("#memoFilter");
+    box.innerHTML = filters
+      .map(
+        (f, i) =>
+          `<button type="button" class="filter-btn${i === 0 ? " is-active" : ""}" data-filter="${esc(f.key)}" aria-pressed="${i === 0}">
+            ${esc(f.label)}<span>${f.n}</span></button>`
+      )
+      .join("");
+    list.innerHTML = memos.posts
+      .map(
+        (p, i) => `<li class="reveal-up" data-kind="${esc(p.category)}" style="--d:${(i % 4) * 0.06}s">
+          <button type="button" class="card memo" data-memo="${esc(p.id)}" aria-haspopup="dialog">
+            <span class="memo__cat">${esc(memoCategory(p))}</span>
+            <strong class="memo__title">${esc(p.title)}</strong>
+            <span class="memo__meta"><time datetime="${esc(p.created)}">${day(p.created)}</time>${p.tags
+              .map((t) => `<span>${esc(t)}</span>`)
+              .join("")}</span>
+          </button>
+        </li>`
+      )
+      .join("");
+    // 걸러진 글은 뒤로 보내고 자리만 남긴다. 섹션 높이가 그대로라 화면 맞춤 배율과 아래 섹션이 흔들리지 않는다
+    box.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      $$(".filter-btn", box).forEach((b) => {
+        b.classList.toggle("is-active", b === btn);
+        b.setAttribute("aria-pressed", b === btn);
+      });
+      const key = btn.dataset.filter;
+      $$("li", list).forEach((li) => li.classList.toggle("is-off", key !== "all" && li.dataset.kind !== key));
+    });
+  }
+
+  // 글 머리: 블로그와 같이 제목 · 요약(제목과 같으면 생략) · 게시일 · 수정일(같은 날이면 생략) · 태그
+  function memoHtml(post) {
+    const summary = post.summary && post.summary !== post.title ? `<p class="memo-head__summary">${esc(post.summary)}</p>` : "";
+    const updated =
+      post.updated && day(post.updated) !== day(post.created)
+        ? `<time datetime="${esc(post.updated)}">수정 ${day(post.updated)}</time>`
+        : "";
+    return `<header class="memo-head">
+        <p class="pd-kicker">${esc(memoCategory(post))}</p>
+        <h2 class="pd-title" id="pdTitle">${esc(post.title)}</h2>
+        ${summary}
+        <p class="memo-head__dates"><time datetime="${esc(post.created)}">게시 ${day(post.created)}</time>${updated}</p>
+        <ul class="pd-chips" aria-label="태그">${post.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+      </header>
+      <div class="memo-doc" aria-busy="true">
+        <div class="skeleton sk-line"></div><div class="skeleton sk-line"></div>
+        <div class="skeleton sk-line" style="width: 60%"></div>
+      </div>`;
+  }
+
+  /* ---------- 05. 자격증 ---------- */
   // 선 아이콘 대신 각 프로그램을 떠올리게 하는 글자 타일로 보여 준다
   const CERT_MARK = { sheet: "X", slide: "P", doc: "한" };
   function renderCerts() {
@@ -716,7 +802,7 @@
       .join("");
   }
 
-  /* ---------- 05. 연락 ---------- */
+  /* ---------- 06. 연락 ---------- */
   function renderContact() {
     const p = data.profile;
     $("#contactBody").innerHTML = `
@@ -1246,9 +1332,10 @@
 
   function setupCopy() {
     document.addEventListener("click", async (e) => {
-      const btn = e.target.closest("[data-copy]");
+      const btn = e.target.closest("[data-copy], [data-copy-code]");
       if (!btn) return;
-      const text = btn.dataset.copy;
+      const isCode = "copyCode" in btn.dataset;
+      const text = isCode ? $("code", btn.closest(".memo-code")).textContent : btn.dataset.copy;
       try {
         await navigator.clipboard.writeText(text);
       } catch {
@@ -1258,7 +1345,7 @@
         document.execCommand("copy");
         ta.remove();
       }
-      toast("이메일 주소를 복사했어요");
+      toast(isCode ? "코드를 복사했어요" : "이메일 주소를 복사했어요");
     });
   }
 
@@ -1268,6 +1355,7 @@
     renderAbout();
     renderSkills();
     renderProjects();
+    renderMemos();
     renderCerts();
     renderContact();
     $("#year").textContent = new Date().getFullYear();
@@ -1292,5 +1380,10 @@
   // 글꼴이 준비될 때까지 스켈레톤을 보여 준다 (최대 1.5초)
   const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
   const timeout = new Promise((r) => setTimeout(r, 1500));
-  Promise.race([fontsReady, timeout]).then(init);
+  // 글 목록은 높이가 정해져야 화면 맞춤을 계산할 수 있어 함께 기다린다
+  const memosReady = window.MEMO.loadIndex().then(
+    (m) => (memos = m),
+    (err) => console.error("글 목록을 불러오지 못했습니다.", err)
+  );
+  Promise.all([Promise.race([fontsReady, timeout]), memosReady]).then(init);
 })();

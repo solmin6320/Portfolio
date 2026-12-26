@@ -1520,7 +1520,62 @@ body::before {
 }
 
 /* =========================================================
-   04. 자격증
+   04. 메모 블로그
+   ========================================================= */
+.memo-filter {
+  margin-bottom: 20px;
+}
+.memo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+.sk-memo {
+  height: 112px;
+  border-radius: var(--radius);
+}
+/* 걸러진 글: 자리만 남기고 뒤로 보낸다 */
+.memo-grid .is-off {
+  order: 1;
+  visibility: hidden;
+}
+.memo {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 14px 18px;
+  text-align: left;
+}
+.memo:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+.memo__cat {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-2);
+}
+.memo__title {
+  margin-bottom: 8px;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+.memo__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: auto;
+  font-size: 0.78rem;
+  color: var(--text-3);
+}
+.memo-error {
+  color: var(--text-2);
+}
+
+/* =========================================================
+   05. 자격증
    ========================================================= */
 .cert-grid {
   display: grid;
@@ -1580,7 +1635,7 @@ body::before {
 }
 
 /* =========================================================
-   05. 연락
+   06. 연락
    ========================================================= */
 .contact {
   text-align: center;
@@ -1688,7 +1743,7 @@ body::before {
   position: fixed;
   left: 50%;
   bottom: 28px;
-  z-index: 150;
+  z-index: 260; /* 상세 창(250) 안에서 코드를 복사해도 보이게 */
   padding: 12px 20px;
   border-radius: 12px;
   background: var(--text);
@@ -1962,6 +2017,9 @@ body::before {
   .cert-grid {
     grid-template-columns: 1fr 1fr;
   }
+  .memo-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 /* 1024px보다 좁으면 햄버거 메뉴를 쓴다 */
@@ -2010,6 +2068,7 @@ body::before {
   .nav-open .nav__list li:nth-child(3) .nav__link { transition-delay: 0.18s; }
   .nav-open .nav__list li:nth-child(4) .nav__link { transition-delay: 0.23s; }
   .nav-open .nav__list li:nth-child(5) .nav__link { transition-delay: 0.28s; }
+  .nav-open .nav__list li:nth-child(6) .nav__link { transition-delay: 0.33s; }
   .nav__link::after {
     display: none;
   }
@@ -2291,6 +2350,33 @@ body::before {
     min-height: 40px;
     padding: 8px 12px;
     font-size: 0.86rem;
+  }
+
+  /* 메모 블로그 */
+  .memo-filter {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .memo-filter .filter-btn {
+    gap: 5px;
+    min-height: 36px;
+    padding: 4px 11px;
+    font-size: 0.82rem;
+  }
+  .memo-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .memo {
+    padding: 8px 12px;
+  }
+  .memo__title {
+    margin-bottom: 2px;
+    font-size: 0.92rem;
+  }
+  .memo__cat,
+  .memo__meta {
+    font-size: 0.72rem;
   }
 
   /* 연락 */
@@ -2905,4 +2991,211 @@ ol.pd-list li::marker {
   .pd__panel {
     transform: none;
   }
+}
+
+/* =========================================================
+   메모 블로그 글 (posts/ 의 마크다운을 그린 본문)
+   구조는 study-Blog 와 같고, 색과 글꼴만 이 사이트에 맞춘다
+   ========================================================= */
+.memo-head {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.memo-head .pd-kicker {
+  font-family: var(--font);
+}
+.memo-head .pd-title {
+  margin-bottom: 8px;
+}
+.memo-head__dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 10px 0 12px;
+  font-size: 0.86rem;
+  color: var(--text-3);
+}
+.memo-doc {
+  margin-top: 32px;
+}
+.memo-doc > :first-child {
+  margin-top: 0;
+}
+.memo-doc > :last-child {
+  margin-bottom: 0;
+}
+.memo-doc :is(h1, h2, h3, h4, h5, h6) {
+  margin: 32px 0 14px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.memo-doc :is(h1, h2) {
+  margin-top: 40px;
+  padding-bottom: 10px;
+  font-size: 1.4rem;
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 28px 3px no-repeat;
+}
+.memo-doc h3 {
+  font-size: 1.18rem;
+}
+.memo-doc :is(h4, h5, h6) {
+  font-size: 1rem;
+}
+.memo-doc p {
+  margin: 18px 0;
+}
+.memo-doc :is(ul, ol) {
+  margin: 18px 0;
+  padding-left: 1.35em;
+}
+.memo-doc ul {
+  list-style: disc;
+}
+.memo-doc ul ul {
+  list-style: circle;
+}
+.memo-doc ol {
+  list-style: decimal;
+}
+.memo-doc li {
+  margin: 7px 0;
+}
+.memo-doc li > :is(ul, ol) {
+  margin: 7px 0;
+}
+.memo-doc li > p {
+  margin: 0;
+}
+.memo-doc li > p + p {
+  margin-top: 10px;
+}
+.memo-doc li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+/* 목록 바로 위의 문단은 목록의 머리말로 읽히게 붙인다 */
+.memo-doc p:has(+ ul, + ol) {
+  margin-bottom: 10px;
+}
+.memo-doc p + :is(ul, ol) {
+  margin-top: 10px;
+}
+.memo-doc blockquote {
+  margin: 22px 0;
+  padding: 14px 20px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--accent-soft);
+}
+.memo-doc blockquote > :first-child {
+  margin-top: 0;
+}
+.memo-doc blockquote > :last-child {
+  margin-bottom: 0;
+}
+.memo-doc hr {
+  margin: 40px 0;
+  border: 0;
+  border-top: 1px solid var(--border-strong);
+}
+.memo-table {
+  width: fit-content;
+  max-width: 100%;
+  margin: 22px 0;
+  overflow-x: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+.memo-table table {
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.memo-table :is(th, td) {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.memo-table :is(th, td)[align="center"] {
+  text-align: center;
+}
+.memo-table :is(th, td)[align="right"] {
+  text-align: right;
+}
+.memo-table th {
+  background: var(--surface-2);
+  color: var(--text);
+  white-space: nowrap;
+}
+.memo-table tr:last-child td {
+  border-bottom: 0;
+}
+.memo-code {
+  margin: 22px 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  overflow: hidden;
+}
+.memo-code__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.8rem;
+}
+.memo-code__lang {
+  font-family: var(--mono);
+  color: var(--text-3);
+}
+.memo-code__copy {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.memo-code__copy:hover {
+  color: var(--accent);
+}
+.memo-code__copy:focus-visible {
+  outline-offset: -3px;
+}
+.memo-code pre {
+  margin: 0;
+  padding: 16px 20px;
+  overflow-x: auto;
+}
+.pd__doc .memo-code code {
+  padding: 0;
+  background: none;
+  /* JetBrains Mono 에 없는 한글(주석 등)은 본문 글꼴로 보여 준다 */
+  font-family: "JetBrains Mono", var(--font);
+  font-size: 0.86rem;
+  line-height: 1.65;
+  white-space: pre;
+  word-break: normal;
+  tab-size: 4;
+}
+/* 코드 색: 첫 화면 코드 창과 같은 색 */
+.memo-code :is(.hljs-keyword, .hljs-literal, .hljs-meta) {
+  color: #c678dd;
+}
+.memo-code :is(.hljs-type, .hljs-built_in, .hljs-attr, .hljs-attribute, .hljs-name) {
+  color: #4fc1ff;
+}
+.memo-code .hljs-title {
+  color: #e5c07b;
+}
+.memo-code :is(.hljs-string, .hljs-symbol) {
+  color: #98c379;
+}
+.memo-code .hljs-number {
+  color: #d19a66;
+}
+.memo-code .hljs-comment {
+  color: var(--text-3);
 }

@@ -46,6 +46,7 @@
           <li><a class="nav__link" href="#about">소개</a></li>
           <li><a class="nav__link" href="#skills">기술</a></li>
           <li><a class="nav__link" href="#projects">프로젝트</a></li>
+          <li><a class="nav__link" href="#memos">메모 블로그</a></li>
           <li><a class="nav__link" href="#certificates">자격증</a></li>
           <li><a class="nav__link" href="#contact">연락</a></li>
         </ul>
@@ -66,6 +67,7 @@
       <li><a class="toc__link" href="#about"><span class="toc__label">소개</span><span class="toc__bar" aria-hidden="true"></span></a></li>
       <li><a class="toc__link" href="#skills"><span class="toc__label">기술</span><span class="toc__bar" aria-hidden="true"></span></a></li>
       <li><a class="toc__link" href="#projects"><span class="toc__label">프로젝트</span><span class="toc__bar" aria-hidden="true"></span></a></li>
+      <li><a class="toc__link" href="#memos"><span class="toc__label">메모 블로그</span><span class="toc__bar" aria-hidden="true"></span></a></li>
       <li><a class="toc__link" href="#certificates"><span class="toc__label">자격증</span><span class="toc__bar" aria-hidden="true"></span></a></li>
       <li><a class="toc__link" href="#contact"><span class="toc__label">연락</span><span class="toc__bar" aria-hidden="true"></span></a></li>
     </ul>
@@ -127,7 +129,17 @@
       </div>
     </section>
 
-    <!-- ===== 04. 자격증 ===== -->
+    <!-- ===== 04. 메모 블로그 ===== -->
+    <section class="section container" id="memos" aria-labelledby="memos-title">
+      <h2 class="section__title reveal" id="memos-title">메모 블로그</h2>
+      <div class="project-filter memo-filter reveal" id="memoFilter" role="group" aria-label="글 분류"></div>
+      <ul class="memo-grid" id="memosBody">
+        <li class="skeleton sk-memo"></li><li class="skeleton sk-memo"></li>
+        <li class="skeleton sk-memo"></li><li class="skeleton sk-memo"></li>
+      </ul>
+    </section>
+
+    <!-- ===== 05. 자격증 ===== -->
     <section class="section container" id="certificates" aria-labelledby="cert-title">
       <h2 class="section__title reveal" id="cert-title">자격증</h2>
       <div class="cert-grid" id="certBody">
@@ -135,7 +147,7 @@
       </div>
     </section>
 
-    <!-- ===== 05. 연락 ===== -->
+    <!-- ===== 06. 연락 ===== -->
     <section class="section container contact" id="contact" aria-labelledby="contact-title">
       <h2 class="section__title section__title--center reveal" id="contact-title">연락하기</h2>
       <div id="contactBody">
@@ -162,6 +174,7 @@
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/project-details.js"></script>
+  <script src="assets/js/memo.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>
