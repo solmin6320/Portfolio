@@ -2125,14 +2125,14 @@ window.PROJECT_DETAILS = {
     "t": "cap",
     "rt": [
      [
-      "사진 설명: 실제 잔디로그 프로필 화면 - 기여도와 경고, 주간 활동 이력이 나옴"
+      "사진 설명: 실제 잔디로그 홈 화면"
      ]
     ]
    },
    {
     "t": "img",
-    "src": "assets/img/projects/glog/02.png",
-    "ratio": 0.47837415320479415
+    "src": "assets/img/projects/glog/home.webp",
+    "ratio": 0.5635
    },
    {
     "t": "cap",
@@ -2144,8 +2144,8 @@ window.PROJECT_DETAILS = {
    },
    {
     "t": "img",
-    "src": "assets/img/projects/glog/03.png",
-    "ratio": 0.4786729857819905
+    "src": "assets/img/projects/glog/team-create.webp",
+    "ratio": 0.563
    },
    {
     "t": "cap",
