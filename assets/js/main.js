@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  if (window.FRAMED) return; // guard.js: 다른 사이트 안에 끼워진 화면에서는 그리지 않는다
+
   const data = window.PORTFOLIO;
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -8,6 +10,15 @@
 
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // 링크로 쓸 주소는 웹·메일 주소만 허용한다 (javascript: 같은 실행용 주소는 # 으로 바꾼다)
+  const safeUrl = (u) => {
+    try {
+      return ["https:", "http:", "mailto:"].includes(new URL(u, document.baseURI).protocol) ? esc(u) : "#";
+    } catch {
+      return "#";
+    }
+  };
 
   /* ---------- 아이콘 ---------- */
   const svg = (path, cls = "") =>
@@ -35,6 +46,7 @@
     duplex: '<path d="M15 3.5 21 8.5l-6 5v-3.5H3v-3h12z"/><path d="M9 10.5v3.5h12v3H9v3.5l-6-5z"/>',
     briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
     lines: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+    download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
   };
 
@@ -45,7 +57,7 @@
     }
     const icon = link.kind === "github" ? svg(ICONS.github) : svg(ICONS.external);
     const cls = link.kind === "live" ? "btn btn--primary" : `btn btn--${variant}`;
-    return `<a class="${cls}" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${icon}${esc(link.label)}</a>`;
+    return `<a class="${cls}" href="${safeUrl(link.url)}" target="_blank" rel="noopener noreferrer">${icon}${esc(link.label)}</a>`;
   }
 
   /* ---------- 히어로 ---------- */
@@ -60,8 +72,9 @@
       <p class="hero__tagline hero-in" style="--i:3">${esc(p.tagline)}</p>
       <div class="hero__cta hero-in" style="--i:4">
         <a class="btn btn--primary" href="#projects">${svg(ICONS.arrowDown)}프로젝트 보기</a>
-        <a class="btn btn--ghost" href="${esc(p.github)}" target="_blank" rel="noopener noreferrer">${svg(ICONS.github)}GitHub</a>
-        <a class="btn btn--ghost" href="mailto:${esc(p.email)}">${svg(ICONS.mail)}이메일</a>
+        <a class="btn btn--ghost" href="${safeUrl(p.github)}" target="_blank" rel="noopener noreferrer">${svg(ICONS.github)}GitHub</a>
+        <a class="btn btn--ghost" href="${safeUrl("mailto:" + p.email)}">${svg(ICONS.mail)}이메일</a>
+        <a class="btn btn--ghost" href="${safeUrl(p.pdf)}" download="${esc(p.pdfName)}">${svg(ICONS.download)}PDF 다운로드</a>
       </div>`;
 
     const s = (cls, t) => `<span class="${cls}">${esc(t)}</span>`;
@@ -138,7 +151,7 @@
                   <h4>${esc(e.role)}</h4>
                   <p>${
                     e.url
-                      ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.company)}</a>`
+                      ? `<a href="${safeUrl(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.company)}</a>`
                       : esc(e.company)
                   }</p>
                 </div>
@@ -423,7 +436,7 @@
         if (m.s) h = `<s>${h}</s>`;
         if (m.u) h = `<u>${h}</u>`;
         if (m.h) h = `<span class="pd-hl pd-hl--${esc(m.h)}">${h}</span>`;
-        if (m.a) h = `<a href="${esc(m.a)}" target="_blank" rel="noopener noreferrer">${h}</a>`;
+        if (m.a) h = `<a href="${safeUrl(m.a)}" target="_blank" rel="noopener noreferrer">${h}</a>`;
         return h;
       })
       .join("")
@@ -477,7 +490,7 @@
             )}" alt="" loading="lazy" decoding="async"${b.ratio ? ` style="aspect-ratio:${1 / b.ratio}"` : ""}></button>`;
           case "bookmark":
             // 노션 링크 카드: 왼쪽에 제목·설명·주소(아이콘), 오른쪽에 미리보기 이미지
-            return `<a class="pd-bookmark${b.cover ? " has-cover" : ""}" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">
+            return `<a class="pd-bookmark${b.cover ? " has-cover" : ""}" href="${safeUrl(b.url)}" target="_blank" rel="noopener noreferrer">
               <span class="pd-bookmark__text"><strong>${richText(b.title)}</strong>${
                 b.desc && b.desc.length ? `<span>${richText(b.desc)}</span>` : ""
               }<small>${b.icon ? `<img src="${esc(b.icon)}" alt="" width="16" height="16">` : ""}${esc(b.url)}</small></span>${
@@ -543,6 +556,12 @@
     });
   }
 
+  /* 프로젝트마다 바로 열리는 주소: …/Portfolio/#project/glog */
+  const PROJECT_HASH = "#project/";
+  const projectFromHash = () =>
+    location.hash.startsWith(PROJECT_HASH) ? location.hash.slice(PROJECT_HASH.length) : "";
+  let openFromUrl = () => {}; // setupDetail 이 채운다. 화면이 다 그려진 뒤 부른다
+
   function setupDetail() {
     const details = window.PROJECT_DETAILS || {};
     const root = document.createElement("div");
@@ -565,6 +584,7 @@
     const barTitle = $(".pd__bar-title", root);
     let opener = null;
     let pushed = false;
+    let shown = false; // 창이 열려 있는지. 열리는 효과가 끝나기 전에 닫아도 제대로 닫히게 따로 기억한다
     let timer = 0;
 
     /* 사진 크게 보기: 배경을 누르거나 Esc·닫기 버튼·뒤로 가기로 닫고, 상세 창으로 돌아간다 */
@@ -602,7 +622,7 @@
       document.documentElement.style.removeProperty("--sbw");
       if (opener) opener.focus({ preventScroll: true });
     };
-    const open = ({ id, title, html }, btn) => {
+    const open = ({ id, title, html, hash = "" }, btn) => {
       clearTimeout(timer);
       opener = btn;
       doc.innerHTML = html;
@@ -614,17 +634,30 @@
       document.documentElement.classList.add("pd-open");
       root.hidden = false;
       scroller.scrollTop = 0;
-      requestAnimationFrame(() => root.classList.add("is-open"));
+      shown = true;
+      requestAnimationFrame(() => shown && root.classList.add("is-open"));
       panel.focus({ preventScroll: true });
-      // 휴대폰의 뒤로 가기로도 닫히도록 기록을 하나 남긴다 (주소는 그대로)
+      // 휴대폰의 뒤로 가기로도 닫히도록 기록을 하나 남긴다. 프로젝트는 주소도 함께 바꿔 그대로 공유할 수 있게 한다
       if (!pushed) {
-        history.pushState({ pd: id }, "");
+        history.pushState({ pd: id }, "", hash || undefined);
         pushed = true;
       }
     };
     const openProject = (id, btn) => {
       const pr = data.projects.find((p) => p.id === id);
-      if (pr && details[id]) open({ id, title: details[id].title, html: detailHtml(pr, details[id]) }, btn);
+      if (!pr || !details[id]) return;
+      open({ id, title: details[id].title, html: detailHtml(pr, details[id]), hash: PROJECT_HASH + id }, btn);
+    };
+    const detailBtn = (id) => $$("[data-detail]").find((b) => b.dataset.detail === id);
+    // 프로젝트 주소로 들어오면 그 카드로 옮긴 뒤 상세를 연다. 닫으면 카드가 있는 자리에 남는다
+    openFromUrl = () => {
+      const id = projectFromHash();
+      if (!id) return;
+      history.replaceState(null, "", location.pathname + location.search);
+      const card = document.getElementById(`project-${id}`);
+      if (!card) return;
+      card.scrollIntoView({ behavior: "instant", block: "start" });
+      openProject(id, detailBtn(id));
     };
     // 글은 창을 먼저 열고, 원본 파일을 읽는 대로 본문을 채운다
     const openMemo = (id, btn) => {
@@ -638,7 +671,8 @@
         .finally(() => body.removeAttribute("aria-busy"));
     };
     const close = (fromHistory = false) => {
-      if (root.hidden || !root.classList.contains("is-open")) return;
+      if (!shown) return;
+      shown = false;
       root.classList.remove("is-open");
       if (pushed && !fromHistory) history.back();
       pushed = false;
@@ -664,6 +698,12 @@
     window.addEventListener("popstate", () => {
       if (skipPop) return (skipPop = false);
       if (!zoom.hidden) return closeZoom(true);
+      // 앞으로 가기나 주소창 입력으로 프로젝트 주소에 왔으면 연다 (기록은 이미 있으므로 새로 남기지 않는다)
+      const id = projectFromHash();
+      if (id && details[id] && detailBtn(id)) {
+        pushed = true;
+        return openProject(id, detailBtn(id));
+      }
       close(true);
     });
     scroller.addEventListener("scroll", () => root.classList.toggle("is-scrolled", scroller.scrollTop > 60), {
@@ -735,7 +775,7 @@
         </li>`
       )
       .join("");
-    // 걸러진 글은 뒤로 보내고 자리만 남긴다. 섹션 높이가 그대로라 화면 맞춤 배율과 아래 섹션이 흔들리지 않는다
+    // 걸러진 글은 뒤로 보내고 자리만 남긴다. 섹션 높이가 그대로라 아래 섹션이 흔들리지 않는다
     box.addEventListener("click", (e) => {
       const btn = e.target.closest(".filter-btn");
       if (!btn) return;
@@ -800,7 +840,7 @@
           <h3>이메일</h3>
           <p class="contact-card__value">${esc(p.email)}</p>
           <div class="contact-card__actions">
-            <a class="btn btn--primary" href="mailto:${esc(p.email)}">${svg(ICONS.mail)}메일 보내기</a>
+            <a class="btn btn--primary" href="${safeUrl("mailto:" + p.email)}">${svg(ICONS.mail)}메일 보내기</a>
             <button class="btn btn--ghost" type="button" data-copy="${esc(p.email)}">${svg(ICONS.copy)}주소 복사</button>
           </div>
         </article>
@@ -809,7 +849,7 @@
           <h3>GitHub</h3>
           <p class="contact-card__value">@${esc(p.githubId)}</p>
           <div class="contact-card__actions">
-            <a class="btn btn--primary" href="${esc(p.github)}" target="_blank" rel="noopener noreferrer">${svg(ICONS.github)}프로필 방문</a>
+            <a class="btn btn--primary" href="${safeUrl(p.github)}" target="_blank" rel="noopener noreferrer">${svg(ICONS.github)}프로필 방문</a>
           </div>
         </article>
       </div>`;
@@ -916,75 +956,18 @@
     });
   }
 
-  /* 화면 맞춤: 섹션·프로젝트로 이동했을 때 내용이 한 화면에 다 보이도록, 넘치는 부분만 화면 높이에 맞게 줄인다.
-     (휴대폰은 style.css 에서 먼저 촘촘하게 배치하고, 그래도 남는 만큼만 줄인다)
-     섹션은 위아래 여백은 그대로 두고 안쪽 내용(제목·본문)만 줄인다 */
-  const FIT_MIN = 0.55; // 이보다 작게는 줄이지 않는다 (글자를 읽을 수 없게 되므로)
-  // 연락하기 내용의 시작부터 페이지 맨 아래(푸터 끝)까지의 높이
-  const contactSpan = (sec) =>
-    document.documentElement.scrollHeight -
-    (sec.getBoundingClientRect().top + window.scrollY + parseFloat(getComputedStyle(sec).paddingTop));
-  function fitToScreen(avail) {
-    $$("[data-fit]").forEach((el) => {
-      el.style.zoom = "";
-      el.removeAttribute("data-fit");
-    });
-    const inner = (sec) => {
-      const cs = getComputedStyle(sec);
-      return sec.offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    };
-    // 줄이면 가로 폭이 넓어져 줄바꿈도 달라지므로, 화면에 맞는 가장 큰 배율을 이분 탐색으로 찾는다
-    // 화면에 맞으면 true. min 배율로도 넘치면 false (그때 min 배율이 남아 있다)
-    const shrink = (measure, targets, min = FIT_MIN) => {
-      if (measure() <= avail) return true;
-      const set = (z) =>
-        targets.forEach((el) => {
-          el.style.zoom = z;
-          el.dataset.fit = "";
-        });
-      let lo = min;
-      let hi = 1;
-      set(lo);
-      if (measure() > avail) return false; // 가장 작게 줄여도 넘치면 그대로 두고 스크롤해서 본다
-      for (let i = 0; i < 7; i++) {
-        const mid = (lo + hi) / 2;
-        set(mid);
-        if (measure() <= avail) lo = mid;
-        else hi = mid;
-      }
-      set(Math.floor(lo * 1000) / 1000);
-      return true;
-    };
-    $$(".section").forEach((sec) => {
-      if ($(".project", sec)) return; // 프로젝트 섹션은 카드마다 따로 맞춘다
-      // 마지막 섹션(연락하기)은 아래 푸터까지 한 화면에 같이 보이게 맞춘다
-      if (sec.id === "contact") return shrink(() => contactSpan(sec), [...sec.children]);
-      shrink(() => inner(sec), [...sec.children]);
-    });
-    // 줄인 요소 자신의 크기는 화면에 보이는 크기(getBoundingClientRect)로 잰다
-    const projSec = $("#projects");
-    $$(".project:not(.is-hidden)").forEach((pr, i) => {
-      // 첫 프로젝트는 조금(85%까지)만 줄여서 '프로젝트' 제목·필터와 한 화면에 같이 들어가면 그렇게 맞춘다
-      if (i === 0 && projSec) {
-        const headTop = () => projSec.getBoundingClientRect().top + parseFloat(getComputedStyle(projSec).paddingTop);
-        if (shrink(() => pr.getBoundingClientRect().bottom - headTop(), [pr], 0.85)) return;
-        pr.style.zoom = "";
-      }
-      shrink(() => pr.getBoundingClientRect().height, [pr]);
-    });
-  }
-
-  /* 화면 크기나 보이는 카드가 바뀔 때마다 크기를 다시 맞춘다. 스크롤은 브라우저 기본 동작(자유 스크롤) 그대로다 */
-  function setupFit() {
+  /* 연락하기는 푸터까지 한 화면에 들어가면, 메뉴로 이동할 때 페이지 맨 아래로 간다("end") */
+  function setupAnchorTargets() {
     const header = $("#header");
     const apply = () => {
       const avail = window.innerHeight - header.offsetHeight - 12;
-      fitToScreen(avail);
-      $$("[data-snap]").forEach((el) => el.removeAttribute("data-snap"));
       $$(".section").forEach((sec) => {
         const cs = getComputedStyle(sec);
-        // 연락하기는 푸터까지 한 화면에 들어가면, 메뉴로 이동할 때 페이지 맨 아래로 간다("end")
-        if (sec.id === "contact" && contactSpan(sec) <= avail) sec.dataset.snap = "end";
+        const span =
+          document.documentElement.scrollHeight -
+          (sec.getBoundingClientRect().top + window.scrollY + parseFloat(cs.paddingTop));
+        if (sec.id === "contact" && span <= avail) sec.dataset.snap = "end";
+        else sec.removeAttribute("data-snap");
         sec.style.scrollMarginTop = `-${cs.paddingTop}`;
         sec.style.scrollMarginBottom = `-${cs.paddingBottom}`;
       });
@@ -994,10 +977,6 @@
     window.addEventListener("resize", () => {
       clearTimeout(t);
       t = setTimeout(apply, 200);
-    });
-    // 프로젝트 필터로 보이는 카드가 바뀌면 다시 계산한다
-    document.addEventListener("click", (e) => {
-      if (e.target.closest(".filter-btn")) setTimeout(apply, 50);
     });
     if (document.fonts) document.fonts.ready.then(apply);
   }
@@ -1154,9 +1133,10 @@
 
     typeRole();
     setupReveal();
-    setupFit();
+    setupAnchorTargets();
     setupScrollSpy();
     setupTilt();
+    openFromUrl();
   }
 
   setupMenu();
@@ -1169,7 +1149,7 @@
   // 글꼴이 준비될 때까지 스켈레톤을 보여 준다 (최대 1.5초)
   const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
   const timeout = new Promise((r) => setTimeout(r, 1500));
-  // 글 목록은 높이가 정해져야 화면 맞춤을 계산할 수 있어 함께 기다린다
+  // 글 목록은 높이가 정해져야 이동할 위치를 계산할 수 있어 함께 기다린다
   const memosReady = window.MEMO.loadIndex().then(
     (m) => (memos = m),
     (err) => console.error("글 목록을 불러오지 못했습니다.", err)

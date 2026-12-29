@@ -17,6 +17,9 @@ window.PORTFOLIO = {
     email: "solmin6320@gmail.com",
     github: "https://github.com/solmin6320",
     githubId: "solmin6320",
+    // 내용을 고친 뒤에는 tools/pdf/build.sh 로 PDF 를 다시 만든다
+    pdf: "assets/kim-solmin-portfolio.pdf",
+    pdfName: "김솔민_포트폴리오.pdf",
   },
 
   // 경력 — 프로필 README 의 Major Work Experience 와 같은 내용
