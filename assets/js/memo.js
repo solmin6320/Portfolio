@@ -3,7 +3,8 @@
  * 글을 추가하거나 고칠 때는 study-Blog 의 posts 폴더를 이 저장소의 posts 폴더에 그대로 덮어쓰면 됩니다.
  *
  * 글자와 구조가 블로그와 같아야 하므로 마크다운 변환기·버전·설정을 study-Blog(js/markdown.js)와 똑같이 맞췄습니다.
- * (marked 12.0.2 · DOMPurify 3.1.6 · highlight.js 11.9.0) 버전을 올리면 integrity 값도 함께 바꿔야 합니다.
+ * (marked 12.0.2 · highlight.js 11.9.0) 위험한 코드를 걸러 내는 DOMPurify 만 보안 수정이 들어간 3.5.2 를 씁니다.
+ * 버전을 올리면 integrity 값과 index.html 의 Content-Security-Policy 주소도 함께 바꿔야 합니다.
  */
 (function () {
   "use strict";
@@ -17,8 +18,8 @@
     },
     {
       ready: () => window.DOMPurify,
-      src: `${CDN}dompurify@3.1.6/dist/purify.min.js`,
-      integrity: "sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a",
+      src: `${CDN}dompurify@3.5.2/dist/purify.min.js`,
+      integrity: "sha384-Zde7GXYEqivtf6MDEdlJYlSvFw8HvMuFNe97MxA/ZaALvsMNSB/+vUheqcIZyTlL",
     },
     {
       ready: () => window.hljs,
@@ -129,6 +130,7 @@
         "style", "form", "iframe", "object", "embed", "script", "button", "select", "textarea", "dialog", "template",
       ],
       FORBID_ATTR: ["style"],
+      SANITIZE_NAMED_PROPS: true, // 글 속의 id·name 이 화면 코드가 쓰는 이름과 겹치지 않게 한다
     });
 
     // 넘치는 표는 표만 가로로 밀어 볼 수 있게 감싼다

@@ -930,7 +930,7 @@ body::before {
   margin-bottom: 2px;
 }
 .career__info p {
-  font-size: 0.93rem;
+  font-size: 1rem;
   color: var(--text-2);
 }
 .career__info a {
@@ -976,7 +976,7 @@ body::before {
   margin-bottom: 6px;
 }
 .approach p {
-  font-size: 0.93rem;
+  font-size: 1rem;
   color: var(--text-2);
 }
 
@@ -1189,7 +1189,7 @@ body::before {
 .project__features li {
   position: relative;
   padding-left: 22px;
-  font-size: 0.93rem;
+  font-size: 1rem;
   color: var(--text-2);
 }
 .project__features li::before {
@@ -1911,7 +1911,7 @@ body::before {
    ========================================================= */
 @media (max-width: 1024px) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 56px;
     min-height: auto;
     padding-top: calc(var(--header-h) + 56px);
@@ -2102,8 +2102,7 @@ body::before {
   }
 }
 
-/* 휴대폰: 섹션·프로젝트로 이동했을 때 내용이 한 화면에 다 보이도록 촘촘하게 배치한다.
-   그래도 넘치는 만큼은 main.js(fitToScreen)가 그 부분만 화면에 맞게 줄인다 */
+/* 휴대폰: 여백은 촘촘하게 하되, 본문 글자는 PC 와 같은 16px 로 둔다 */
 @media (max-width: 640px) {
   .section__title {
     margin-bottom: 16px;
@@ -2111,7 +2110,7 @@ body::before {
   }
   .sub-title {
     margin-bottom: 10px;
-    font-size: 1rem;
+    font-size: 1.1rem;
   }
 
   /* 소개 */
@@ -2138,14 +2137,13 @@ body::before {
     font-size: 1rem;
   }
   .career__info h4 {
-    font-size: 0.9rem;
+    font-size: 1.05rem;
   }
-  .career__info p,
   .career__period {
-    font-size: 0.78rem;
+    font-size: 0.85rem;
   }
   .approach-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 8px;
   }
   .approach {
@@ -2160,11 +2158,11 @@ body::before {
   }
   .approach h4 {
     margin-bottom: 4px;
-    font-size: 0.9rem;
+    font-size: 1.05rem;
     line-height: 1.35;
   }
   .approach p {
-    font-size: 0.78rem;
+    font-size: 1rem;
     line-height: 1.5;
   }
   .cycle li {
@@ -2234,16 +2232,16 @@ body::before {
   }
   .project__summary {
     margin-top: 6px;
-    font-size: 0.86rem;
+    font-size: 1rem;
     line-height: 1.55;
   }
   .project__features {
-    gap: 3px;
-    margin: 8px 0 10px;
+    gap: 6px;
+    margin: 10px 0 12px;
   }
   .project__features li {
     padding-left: 16px;
-    font-size: 0.78rem;
+    font-size: 1rem;
     line-height: 1.5;
   }
   .project__features li::before {
@@ -2296,7 +2294,7 @@ body::before {
   /* 연락 */
   .contact__lead {
     margin: -4px auto 16px;
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
   .contact-grid {
     gap: 10px;
@@ -2436,7 +2434,7 @@ html.pd-open .header {
   max-width: 720px;
   margin: 0 auto;
   padding: 4px 40px 80px;
-  font-size: 0.97rem;
+  font-size: 1rem;
   line-height: 1.75;
   color: var(--text-2);
 }
@@ -2663,7 +2661,7 @@ ol.pd-list li::marker {
 .pd-table table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 .pd-table th {
   padding: 8px 12px 8px 0;
@@ -2693,7 +2691,7 @@ ol.pd-list li::marker {
 /* 사진 */
 .pd-cap {
   margin: 26px 0 10px;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 .pd-sec__title + .pd-cap {
   margin-top: 0;
@@ -2848,7 +2846,7 @@ ol.pd-list li::marker {
   }
   .pd__doc {
     padding: 0 20px 64px;
-    font-size: 0.94rem;
+    font-size: 1rem;
   }
   .pd-title {
     margin-bottom: 20px;
@@ -2880,7 +2878,7 @@ ol.pd-list li::marker {
   }
   .pd-table td:nth-child(3) {
     margin-top: 2px;
-    font-size: 0.88rem;
+    font-size: 1rem;
   }
   .pd-toggle summary {
     padding: 14px 16px;
@@ -3022,7 +3020,7 @@ ol.pd-list li::marker {
 }
 .memo-table table {
   border-collapse: collapse;
-  font-size: 0.92rem;
+  font-size: 1rem;
 }
 .memo-table :is(th, td) {
   padding: 10px 16px;
@@ -3112,4 +3110,14 @@ ol.pd-list li::marker {
 }
 .memo-code .hljs-comment {
   color: var(--text-3);
+}
+
+/* 다른 사이트 안에 끼워진 화면 (guard.js) */
+.is-framed body > :not(.framed) {
+  display: none !important;
+}
+.framed {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
 }

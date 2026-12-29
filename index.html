@@ -2,6 +2,9 @@
 <html lang="ko" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
+  <!-- 허용한 곳의 스크립트·스타일·글꼴·이미지만 쓴다. 외부 파일을 추가하면 여기에도 주소를 넣어야 한다 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/gh/orioncactus/ https://cdn.jsdelivr.net/npm/@fontsource/; style-src-elem 'self' https://cdn.jsdelivr.net/gh/orioncactus/ https://cdn.jsdelivr.net/npm/@fontsource/; style-src-attr 'unsafe-inline'; font-src https://cdn.jsdelivr.net/gh/orioncactus/ https://cdn.jsdelivr.net/npm/@fontsource/; img-src 'self' data: https://cdn.jsdelivr.net/gh/devicons/ https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>김솔민 | SW 개발자 포트폴리오</title>
   <meta name="description" content="문제를 정의하고, 구조로 풀어내는 소프트웨어 개발자 김솔민의 포트폴리오입니다." />
@@ -23,11 +26,11 @@
 
 
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" integrity="sha384-2nNKoOPayicGa+aRguOQuiZP+RqQ4G3jalfDeOgftkKD7zBM2gJXTwcFqCZltdv0" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@6.0.1/latin-400.css" integrity="sha384-inIfEIRcxfhKRP4ATwPDR4Gb3YiSbPEeZjQ6BhC/qrHARP97iu45IvUQ5AApqG4/" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@6.0.1/latin-600.css" integrity="sha384-reR1SleU2tbLYlL3tHliMZ4c7ppaCP2zX0hdEplzebuFS07jA5u/H28aGGzTUMqT" crossorigin="anonymous" />
   <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="assets/js/guard.js"></script>
 </head>
 <body class="is-loading">
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>

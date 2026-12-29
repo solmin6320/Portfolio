@@ -38,7 +38,22 @@ assets/css/style.css  디자인 · 애니메이션 · 반응형
 assets/js/data.js     내용(프로필 · 기술 · 프로젝트 · 자격증)
 assets/js/main.js     화면 그리기 · 상호작용
 assets/js/memo.js     메모 블로그 글 읽기 · 마크다운 변환
+assets/js/guard.js    다른 사이트에 끼워진 화면 막기
+tools/pdf/            PDF 만들기
 posts/                메모 블로그 글 원본(마크다운)과 목록
+```
+
+## 프로젝트 링크
+
+`https://solmin6320.github.io/Portfolio/#project/glog`처럼 주소 끝에 프로젝트 id를 붙이면 상세 내용이 바로 열립니다.
+사용할 수 있는 id: `lost-and-found`, `glog`, `starflow`
+
+## PDF 다시 만들기
+
+첫 화면의 **PDF 다운로드**는 `assets/kim-solmin-portfolio.pdf` 파일입니다. 내용을 고친 뒤에는 다시 만들어야 합니다. (Mac, Google Chrome 필요)
+
+```bash
+./tools/pdf/build.sh
 ```
 
 ## 로컬에서 보기
