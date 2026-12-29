@@ -40,6 +40,14 @@ window.PORTFOLIO = {
       icon: "loop",
       title: "애자일 · 작은 단위 반복",
       desc: "일을 이슈 단위로 잘게 나누고, 칸반 보드로 흐름을 보며 하나씩 끝냅니다.",
+      // 실제로 쓰는 GitHub 칸반 보드의 단계 (cards: 그림에서 그 칸에 놓을 이슈 카드 수)
+      board: [
+        { name: "Pending Review", desc: "개발 전 검토 중", cards: 1 },
+        { name: "Todo", desc: "개발할 내용이 확정된 할 일", cards: 2 },
+        { name: "In Progress", desc: "개발 중", cards: 1 },
+        { name: "In Review", desc: "PR 리뷰 중", cards: 1 },
+        { name: "Done", desc: "개발 끝", cards: 2 },
+      ],
     },
     {
       icon: "shield",
