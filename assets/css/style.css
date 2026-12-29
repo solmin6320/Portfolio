@@ -895,6 +895,103 @@ body::before {
   margin-right: 2px;
   color: var(--text-3);
 }
+/* GitHub 칸반 보드: 좁으면 세로 단계로, 넓으면 보드처럼 가로 칸으로 보여 준다 */
+.kanban {
+  display: grid;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kanban li {
+  --c: var(--text-3);
+  position: relative;
+  display: grid;
+  grid-template-columns: 7.6rem minmax(0, 1fr);
+  gap: 0 8px;
+  padding: 4px 0 4px 20px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.kanban li:nth-child(2) {
+  --c: #3fb950;
+}
+.kanban li:nth-child(3) {
+  --c: #d29922;
+}
+.kanban li:nth-child(4) {
+  --c: #58a6ff;
+}
+.kanban li:nth-child(5) {
+  --c: #a371f7;
+}
+.kanban strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.kanban span {
+  color: var(--text-2);
+}
+/* 단계 색 점과, 다음 단계로 이어지는 선 */
+.kanban li::before {
+  content: "";
+  position: absolute;
+  top: calc(4px + 0.75em - 5px);
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--c);
+  border-radius: 50%;
+}
+.kanban li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(4px + 0.75em + 7px);
+  bottom: calc(-4px - 0.75em + 7px);
+  left: 4px;
+  width: 2px;
+  background: var(--border-strong);
+}
+.kanban__cards {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .kanban {
+    grid-template-columns: 1.2fr repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .kanban li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    gap: 3px;
+    padding: 8px 8px 9px;
+    border: 1px solid var(--border-strong);
+    border-top: 2px solid var(--c);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+  .kanban li::before,
+  .kanban li:not(:last-child)::after {
+    content: none;
+  }
+  .kanban strong {
+    white-space: nowrap;
+  }
+  .kanban__cards {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    height: 20px;
+    margin-top: 5px;
+  }
+  .kanban__cards i {
+    height: 8px;
+    border-radius: 3px;
+    background: var(--c);
+    opacity: 0.55;
+  }
+}
 /* 경력: 아이콘 · 직무와 회사 · 기간을 한 줄에 */
 .career-list {
   display: grid;

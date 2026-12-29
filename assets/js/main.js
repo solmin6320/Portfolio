@@ -185,6 +185,16 @@
                         .join("")}</ol>`
                     : ""
                 }
+                ${
+                  a.board
+                    ? `<ol class="kanban" aria-label="GitHub 칸반 보드 단계">${a.board
+                        .map(
+                          (c) => `<li><strong>${esc(c.name)}</strong><span>${esc(c.desc)}</span>
+                            <div class="kanban__cards" aria-hidden="true">${"<i></i>".repeat(c.cards)}</div></li>`
+                        )
+                        .join("")}</ol>`
+                    : ""
+                }
               </article>`
             )
             .join("")}
