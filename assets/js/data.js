@@ -87,7 +87,7 @@ window.PORTFOLIO = {
       items: [
         { name: "Spring Boot", icon: `${ICON}/spring/spring-original.svg`, main: true },
         { name: "Spring Security", icon: `${ICON}/spring/spring-original.svg`, main: true },
-        { name: "Spring Data JPA", icon: `${ICON}/spring/spring-original.svg` },
+        { name: "Spring Data JPA", icon: `${ICON}/spring/spring-original.svg`, main: true },
         { name: "JUnit", icon: `${ICON}/junit/junit-original.svg` },
         { name: "React", icon: `${ICON}/react/react-original.svg` },
         { name: "Tailwind CSS", icon: `${ICON}/tailwindcss/tailwindcss-original.svg` },
@@ -99,6 +99,7 @@ window.PORTFOLIO = {
       items: [
         { name: "REST API", shape: "cloud", main: true },
         { name: "GraphQL", icon: `${ICON}/graphql/graphql-plain.svg` },
+        { name: "WebSocket", shape: "duplex" },
       ],
     },
     {
@@ -107,7 +108,7 @@ window.PORTFOLIO = {
       items: [
         { name: "MariaDB", icon: `${ICON}/mariadb/mariadb-original.svg`, main: true },
         { name: "Oracle DB", icon: `${ICON}/oracle/oracle-original.svg` },
-        { name: "PostgreSQL", icon: `${ICON}/postgresql/postgresql-original.svg` },
+        { name: "PostgreSQL", icon: `${ICON}/postgresql/postgresql-original.svg`, main: true },
         { name: "Neon", icon: "assets/icons/neon.svg" },
         { name: "Redis", icon: `${ICON}/redis/redis-original.svg`, main: true },
         { name: "MongoDB", icon: `${ICON}/mongodb/mongodb-original.svg` },
@@ -120,6 +121,7 @@ window.PORTFOLIO = {
       items: [
         { name: "Docker", icon: `${ICON}/docker/docker-original.svg`, main: true },
         { name: "AWS", icon: `${ICON}/amazonwebservices/amazonwebservices-original.svg`, invert: true, main: true },
+        { name: "Kubernetes", icon: `${ICON}/kubernetes/kubernetes-original.svg` },
         { name: "Vercel", icon: `${ICON}/vercel/vercel-original.svg`, invert: true, main: true },
         { name: "Firebase", icon: `${ICON}/firebase/firebase-original.svg` },
         { name: "GitHub Actions", icon: `${ICON}/githubactions/githubactions-original.svg`, main: true },
@@ -142,7 +144,7 @@ window.PORTFOLIO = {
   projects: [
     {
       id: "lost-and-found",
-      cover: "lost",
+      coverImg: "assets/img/projects/lost-and-found/home.webp", // 카드 대표 사진. 없으면 cover 그림(main.js coverArt)을 쓴다
       title: "분실물 찾기",
       subtitle: "Lost-and-Found",
       badges: [
@@ -172,7 +174,7 @@ window.PORTFOLIO = {
     },
     {
       id: "glog",
-      cover: "glog",
+      coverImg: "assets/img/projects/glog/home.webp",
       title: "잔디로그",
       subtitle: "GLog",
       badges: [

@@ -46,8 +46,6 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 12px);
-  /* 스크롤 한 번에 다음 섹션·프로젝트로 넘어가는 동작은 main.js setupPaging 이 휠·터치·키보드 모두 맡는다.
-     CSS scroll-snap(mandatory)은 레이아웃이 바뀔 때(프로젝트 필터, 모바일 주소창) 엉뚱한 곳으로 다시 맞춰져서 쓰지 않는다 */
   -webkit-text-size-adjust: 100%;
 }
 body {
@@ -595,7 +593,6 @@ body::before {
    ========================================================= */
 .hero {
   position: relative;
-  scroll-snap-align: start;
   min-height: 100svh;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
@@ -801,12 +798,6 @@ body::before {
 }
 .section:focus {
   outline: none;
-}
-[data-snap="start"] {
-  scroll-snap-align: start;
-}
-[data-snap="center"] {
-  scroll-snap-align: center;
 }
 .section__title {
   display: flex;
@@ -1130,10 +1121,16 @@ body::before {
   display: grid;
   gap: clamp(28px, 4vw, 44px);
 }
+/* 대표 사진을 크게 보여 주려고 프로젝트 섹션만 폭을 더 넓게 쓴다 (오른쪽 목차와 겹치지 않는 만큼만) */
+@media (min-width: 1025px) {
+  #projects {
+    width: max(min(100% - 48px, var(--container)), min(100% - 120px, 1280px));
+  }
+}
 .project {
   display: grid;
-  grid-template-columns: 1fr 1.05fr;
-  gap: clamp(24px, 4vw, 48px);
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(24px, 3vw, 40px);
   align-items: center;
   padding: clamp(18px, 2.5vw, 28px);
   border-radius: calc(var(--radius) + 6px);
@@ -1147,6 +1144,10 @@ body::before {
 }
 .project.is-hidden {
   display: none;
+}
+/* 좌우가 바뀌어도 대표 사진 칸의 너비가 같게 한다 */
+.project--reverse {
+  grid-template-columns: 1fr 1.2fr;
 }
 .project--reverse .project__cover {
   order: 2;
@@ -1211,7 +1212,7 @@ body::before {
 /* --- 프로젝트 커버 아트 --- */
 .cv {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   border-radius: var(--radius);
   overflow: hidden;
   isolation: isolate;
@@ -1230,90 +1231,13 @@ body::before {
   backdrop-filter: blur(6px);
 }
 
-/* 분실물 찾기 */
-.cv--lost {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-.cv-lost__half {
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: clamp(1rem, 2.2vw, 1.4rem);
-  transition: transform 1.2s var(--ease);
-}
-.cv-lost__half--lost {
-  background: #f5b83d;
-  color: #2b1d00;
-  transform: translateX(-30%);
-}
-.cv-lost__half--found {
-  background: #2f5fb8;
-  color: #fff;
-  transform: translateX(30%);
-}
-.cv-lost__link {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: #fff;
-  color: #1f2a44;
-  font-size: 1.8rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  scale: 0;
-  transition: scale 0.9s var(--ease) 0.5s;
-}
-.project__cover.is-visible .cv-lost__half {
-  transform: none;
-}
-.project__cover.is-visible .cv-lost__link {
-  scale: 1;
-  animation: pulse-ring 2.4s ease-out 1.2s infinite;
-}
-
-/* 잔디로그 */
-.cv--glog {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(160deg, #0f2a1e, #0b1d16);
-}
-.grass {
-  display: grid;
-  grid-template-rows: repeat(7, 1fr);
-  grid-auto-flow: column;
-  gap: 5px;
-  width: 82%;
-}
-.grass i {
-  aspect-ratio: 1;
-  border-radius: 3px;
-  background: rgba(40, 120, 70, 0.12);
-  opacity: 0;
-  transform: scale(0.4);
-  transition: opacity 0.7s, transform 0.7s var(--ease);
-  transition-delay: calc(var(--c) * 6ms);
-}
-.grass .lv1 {
-  background: #9be9a8;
-}
-.grass .lv2 {
-  background: #40c463;
-}
-.grass .lv3 {
-  background: #30a14e;
-}
-.grass .lv4 {
-  background: #216e39;
-}
-.project__cover.is-visible .grass i {
-  opacity: 1;
-  transform: none;
+/* 실제 화면 사진 */
+.cv--photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
 }
 
 /* STARFLOW */
@@ -1695,8 +1619,6 @@ body::before {
    푸터 · 기타
    ========================================================= */
 .footer {
-  /* 맨 아래 푸터까지 내려갈 수 있게 맞춤 지점을 둔다 */
-  scroll-snap-align: end;
   padding: 32px 24px 40px;
   text-align: center;
   font-size: 0.85rem;
@@ -1884,14 +1806,6 @@ body::before {
 @keyframes pulse {
   50% {
     opacity: 0.35;
-  }
-}
-@keyframes pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6);
-  }
-  100% {
-    box-shadow: 0 0 0 22px rgba(255, 255, 255, 0);
   }
 }
 @keyframes ring {
